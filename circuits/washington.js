@@ -8,7 +8,10 @@ const def={
   cp:[[380,22,0],[220,20,-5],[80,24,5],[35,32,50],[-45,46,45],[-55,62,-35],[15,78,-58],[58,94,5],[25,110,52],[-40,104,30],[-60,82,-90],[-20,52,-200],[0,42,-262],
       [-120,40,-330],[-300,36,-220],[-420,30,-60],[-480,42,0],[-560,30,80],[-525,20,220],[-380,18,320],[-200,22,345],[-60,26,315],[60,54,280],[200,36,220],[360,32,150],[520,58,100],[640,68,0],[540,60,-115],[430,36,-70]],
   tight:[],
-  tick(t){const F=this._flags;if(F){const a=F.A.alpha;for(let i=F.k0;i<a.length;i++)a[i]=.55+.45*Math.sin(t*4+i);F.geometry.attributes.iAlpha.needsUpdate=true}},
+  tick(t,dt,live){if(this._crowds&&live)for(const c of this._crowds)c&&c.update(t,live);
+    if(live&&live.racing&&live.player){const p=live.player.mesh.position;const near=Math.hypot(p.x-MON[0],p.z-MON[1])<130;if(near){if(!this._fw||t-this._fw>1.1){this._fw=t;const T=live.player.mesh.position.constructor;const c=new T(MON[0]+(Math.random()-.5)*90,120+Math.random()*50,MON[1]+(Math.random()-.5)*90),v=new T();const col=[0xff4a4a,0xffffff,0x4a8bff,0xffd24a,0x6dff8a][Math.floor(Math.random()*5)];
+        for(let i=0;i<60;i++){v.set(Math.random()-.5,Math.random()-.5,Math.random()-.5).normalize().multiplyScalar(18+Math.random()*8);live.emit(c,v,1.2+Math.random()*.6,2.4,i%4?col:0xffffff,1.2)}live.sfx('boom');if(!this._fwT){this._fwT=1;live.toast('🎆 Feu d’artifice au-dessus du Monument !')}}}else if(Math.hypot(p.x-MON[0],p.z-MON[1])>300)this._fwT=0}
+    const F=this._flags;if(F){const a=F.A.alpha;for(let i=F.k0;i<a.length;i++)a[i]=.55+.45*Math.sin(t*4+i);F.geometry.attributes.iAlpha.needsUpdate=true}},
   async build(W,ctx){const K=makeKit(ctx,1776),T=K.T;const MARBLE=0xf3f0e8,STONE=0xe4dfd2;
     K.ground(0xc8c3b2);
     /* pelouses du Mall, allées, bassins */
@@ -66,6 +69,8 @@ const def={
     const flags=[];for(let i=0;i<50;i++){const a=i/50*Math.PI*2;flags.push([MON[0]+Math.cos(a)*24,12.4,MON[1]+Math.sin(a)*24,2.2,i%2?0xff4a4a:0xffffff,.8])}
     flags.push([MON[0],146,MON[1],10,0xff3030,.9]);
     const gm=ctx.trackGlows(W,flags);gm.k0=gm.A.alpha.length-flags.length;def._flags=gm;
+    {const cr=[];const mall=[];for(let i=0;i<180;i++){const x=90+K.rnd()*300,z=(K.rnd()<.5?-1:1)*(26+K.rnd()*16);mall.push([x,0,z])}cr.push(K.crowd(mall));
+      const lin=[];for(let i=0;i<50;i++)lin.push([LIN[0]+30+K.rnd()*20,0,LIN[1]-30+K.rnd()*60]);cr.push(K.crowd(lin));def._crowds=cr}
     await ctx.step(.98)}
 };
 export default def;

@@ -50,4 +50,17 @@ export function makeKit(ctx,seed0=1){const T=ctx.THREE,V=T.Vector3,{part,merge}=
   /* terrain en relief (vertex colors) */
   const terrain=(size,seg,hf,colf,cx=0,cz=0)=>{const g=new T.PlaneGeometry(size,size,seg,seg).rotateX(-Math.PI/2);const pa=g.attributes.position,col=[],c=new T.Color();
     for(let i=0;i<pa.count;i++){const x=pa.getX(i)+cx,z=pa.getZ(i)+cz,h=hf(x,z);pa.setY(i,h);colf(c,h,x,z);col.push(c.r,c.g,c.b)}g.translate(cx,0,cz);g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.computeVertexNormals();return add(new T.Mesh(g,lam))};
-  return{T,V,rnd,add,stone,lam,box,cyl,dome,prism,prismGeo,beam,colonnade,row,addMerged,ground,flat,disk,strip,water,segD,polyD,trees,blocks,grid,clouds,puffRing,terrain,part,merge}}
+  /* foule de passants qui sautent et applaudissent au passage du joueur : list = [x, y, z, ry?] */
+  const crowd=(list,{scale=2.3,R=70,shirts=[0xff5a5a,0x4ab8ff,0xffd24a,0x4fd17a,0xff8fd0,0xffffff,0x8a5bd0,0xff9a3c],ola=null}={})=>{if(!list.length)return null;
+    const g=merge([part(new T.CylinderGeometry(.32,.38,1.1,6),0xffffff,[0,.55,0]),part(new T.SphereGeometry(.3,8,6),0xf0c9a0,[0,1.38,0]),part(new T.BoxGeometry(.14,.75,.14),0xffffff,[-.42,1.25,0],[0,0,.5]),part(new T.BoxGeometry(.14,.75,.14),0xffffff,[.42,1.25,0],[0,0,-.5])]);
+    const im=new T.InstancedMesh(g,new T.MeshLambertMaterial({vertexColors:true}),list.length);im.frustumCulled=false;const c=new T.Color(),dm=ctx.dummy;
+    const P=list.map((q,i)=>({x:q[0],y:q[1],z:q[2],ry:q[3]??rnd()*6.28,ph:rnd()*6.28,ex:0}));
+    const put=(q,i,dy,sq)=>{dm.position.set(q.x,q.y+dy,q.z);dm.rotation.set(0,q.ry,0);dm.scale.set(scale,scale*sq,scale);dm.updateMatrix();im.setMatrixAt(i,dm.matrix)};
+    P.forEach((q,i)=>{put(q,i,0,1);im.setColorAt(i,c.setHex(shirts[Math.floor(rnd()*shirts.length)]))});add(im);
+    let cx=0,cz=0;P.forEach(q=>{cx+=q.x;cz+=q.z});cx/=P.length;cz/=P.length;let rad=0;P.forEach(q=>rad=Math.max(rad,Math.hypot(q.x-cx,q.z-cz)));
+    const o={mesh:im,lastCheer:-99,update(t,live){const pl=live&&live.player;if(!pl||!live.racing)return;const pp=pl.mesh.position;const far=Math.hypot(pp.x-cx,pp.z-cz)-rad;if(far>R*3&&!ola)return;
+      let near=false;for(let i=0;i<P.length;i++){const q=P[i];const d=Math.hypot(pp.x-q.x,pp.y-q.y,pp.z-q.z);const tgt=d<R?1:0;if(tgt)near=true;q.ex+=(tgt-q.ex)*.08;
+        let w=0;if(ola){const a=Math.atan2(q.z-ola[1],q.x-ola[0]);w=Math.max(0,Math.sin(a*2-t*(2+q.ex*3)))**6}
+        const j=Math.max(q.ex,w);const dy=j*Math.abs(Math.sin(t*9+q.ph))*1.4*scale*.5;put(q,i,dy,1+j*.12*Math.sin(t*18+q.ph))}
+      im.instanceMatrix.needsUpdate=true;if(near&&t-o.lastCheer>8){o.lastCheer=t;live.sfx('cheer')}}};return o};
+  return{crowd,T,V,rnd,add,stone,lam,box,cyl,dome,prism,prismGeo,beam,colonnade,row,addMerged,ground,flat,disk,strip,water,segD,polyD,trees,blocks,grid,clouds,puffRing,terrain,part,merge}}

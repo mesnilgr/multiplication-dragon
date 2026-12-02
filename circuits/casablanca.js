@@ -18,7 +18,10 @@ const def={
       [-590,20,-110],[-620,26,-10],[-565,28,72],[-455,24,100],[-335,20,112],[-225,24,122],[-185,34,215],[-170,38,292],[-112,34,330],[-40,22,333],[40,30,330],[118,40,300],
       [205,40,250],[290,36,212],[380,32,150],[478,26,62],[565,20,-18],[635,13,-128]],
   tight:[],
-  tick(t){const G=this._glow;if(G){const a=G.A.alpha;a[G.k0]=.45+.55*Math.max(0,Math.sin(t*2.2));a[G.k0+1]=.6+.4*Math.sin(t*1.3);G.geometry.attributes.iAlpha.needsUpdate=true}
+  tick(t,dt,live){if(this._crowds&&live)for(const c of this._crowds)c&&c.update(t,live);
+    let mn=0;if(live&&live.racing&&live.player){const p=live.player.mesh.position;mn=Math.hypot(p.x-MIN[0],p.z-MIN[1])<160?1:0;if(mn&&!this._mnT){this._mnT=1;live.toast('✨ Le minaret s’illumine à ton passage !')}if(!mn&&Math.hypot(p.x-MIN[0],p.z-MIN[1])>300)this._mnT=0;
+      const ds=Math.hypot(p.x-STAD[0],p.z-STAD[1]);if(ds<110&&!this._olaT){this._olaT=1;live.toast('🏟️ Le stade fait la ola pour toi !')}if(ds>300)this._olaT=0}
+    const G=this._glow;if(G){const a=G.A.alpha;a[G.k0]=.45+.55*Math.max(0,Math.sin(t*2.2));a[G.k0+1]=mn?.75+.25*Math.sin(t*9):.6+.4*Math.sin(t*1.3);if(G.A.size)G.A.size[G.k0+1]=mn?44:22,G.geometry.attributes.iSize.needsUpdate=true;G.geometry.attributes.iAlpha.needsUpdate=true}
     const B=this._boats;if(B){for(let i=0;i<B.list.length;i++){const b=B.list[i];B.d.position.set(b[0],-.2+Math.sin(t*1.6+i)*.35,b[1]);B.d.rotation.set(Math.sin(t*1.3+i*2)*.06,b[2],Math.sin(t*1.1+i)*.05);B.d.scale.setScalar(b[3]);B.d.updateMatrix();B.mesh.setMatrixAt(i,B.d.matrix)}B.mesh.instanceMatrix.needsUpdate=true}},
   async build(W,ctx){const K=makeKit(ctx,1907),T=K.T;
     const WHITE=0xf6f1e7,CREAM=0xf0e2c8,SAND=0xe9d3a6,GREEN=0x2f9a73,ZEL=0x3aa58a,OCHRE=0xd9a46a;
@@ -121,6 +124,9 @@ const def={
     for(const[sx,sz]of[[-1,-1],[1,-1],[-1,1],[1,1]])extra.push([STAD[0]+sx*94*.78,47,STAD[1]+sz*72*.78,9,0xfffbe0,.8]);
     const gm=ctx.trackGlows(W,extra);gm.k0=gm.A.alpha.length-extra.length;def._glow=gm;
     def._obs=[[MIN[0],MIN[1],12,176],[HALL[0],HALL[1],60,44],[HANK[0],HANK[1],8,60],[WIL[0],WIL[1],9,78],[STAD[0],STAD[1],0,0]];
+    {const cr=[];const st=[];const[x,z]=STAD,A=88,B=66;for(let row=0;row<6;row++){const r=.76+row*.04,y=2+24*(r-.72)/.28;for(let k=0;k<64;k++){const a=k/64*Math.PI*2+row*.05;st.push([x+Math.cos(a)*A*r,y,z+Math.sin(a)*B*r,-a+Math.PI/2])}}
+      cr.push(K.crowd(st,{R:95,scale:1.6,ola:[x,z]}));const be=[];for(let i=0;i<120;i++){const bx=-600+K.rnd()*520;if(Math.abs(bx-HANK[0])<70)continue;be.push([bx,2,coastZ(bx)+20+K.rnd()*12])}cr.push(K.crowd(be));
+      const pl=[];for(let i=0;i<60;i++){const a=K.rnd()*6.28,r=20+K.rnd()*16;pl.push([PLACE[0]+Math.cos(a)*r,2.2,PLACE[1]+Math.sin(a)*r])}cr.push(K.crowd(pl));def._crowds=cr}
     await ctx.step(.98)}
 };
 export default def;

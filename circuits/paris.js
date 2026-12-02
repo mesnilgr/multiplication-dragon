@@ -1,6 +1,7 @@
 /* Course des Dragons — circuit « Paris »
    Chargé à la demande juste avant la course. Décor stylisé et original :
    Arc de Triomphe, Champs-Élysées, tour Eiffel, Seine, Concorde, Louvre, Notre-Dame, Sacré-Cœur. */
+import{makeKit}from'./kit.js';
 let seed=2024;const rnd=()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 
 const ARC=[-520,-159],EIFFEL=[-430,260],OBEL=[-180,-40],LOUVRE=[60,-30],ND=[300,100],SC=[60,-470];
@@ -13,9 +14,12 @@ const def={
       [-330,42,290],[-440,60,160],[-535,76,250],[-450,90,362],[-350,82,345],[-262,50,205],[-200,18,85],[-150,14,38],[-118,18,-8],[-62,26,-30],[-5,34,-30],[70,22,-30],[165,42,-28],
       [225,34,30],[300,62,140],[385,55,72],[362,48,-80],[252,72,-320],[150,95,-500],[60,100,-578],[-35,92,-492],[-120,60,-300],[-142,38,-130],[-185,26,-66],[-240,22,-61]],
   tight:[{p:[-520,18,-159],r:75},{p:[-430,13,260],r:75}],
-  tick(t){if(this._boats){const B=this._boats;for(let i=0;i<B.list.length;i++){const b=B.list[i];b.u+=b.v*.0004;if(b.u>1)b.u-=1;if(b.u<0)b.u+=1;const p=riverAt(b.u),q=riverAt(Math.min(1,Math.max(0,b.u+.002*Math.sign(b.v))));
+  tick(t,dt,live){if(this._crowds&&live)for(const c of this._crowds)c&&c.update(t,live);
+    let lit=0;if(live&&live.racing){const L=live.leader;if(L){const p=L.mesh.position;const d=Math.hypot(p.x-EIFFEL[0],p.z-EIFFEL[1]);lit=d<170?1:0;if(lit&&!this._litOn){this._litOn=1;if(L.isP)live.toast('✨ La tour Eiffel scintille pour toi !');else live.toast(`✨ La tour Eiffel scintille pour ${L.name}, en tête !`)}if(!lit&&d>260)this._litOn=0}}
+    this._lit=lit;
+    if(this._boats){const B=this._boats;for(let i=0;i<B.list.length;i++){const b=B.list[i];b.u+=b.v*.0004;if(b.u>1)b.u-=1;if(b.u<0)b.u+=1;const p=riverAt(b.u),q=riverAt(Math.min(1,Math.max(0,b.u+.002*Math.sign(b.v))));
       B.d.position.set(p[0]+b.off*Math.cos(p[3]+1.57),.6,p[1]+b.off*Math.sin(p[3]+1.57));B.d.rotation.set(0,-Math.atan2(q[1]-p[1],q[0]-p[0]),0);B.d.updateMatrix();B.mesh.setMatrixAt(i,B.d.matrix)}B.mesh.instanceMatrix.needsUpdate=true}
-    if(this._spark){const m=this._spark,a=m.A.alpha;const k0=m.k0;for(let i=k0;i<a.length;i++)a[i]=Math.random()<.18?1:a[i]*.85;m.geometry.attributes.iAlpha.needsUpdate=true}},
+    if(this._spark){const m=this._spark,a=m.A.alpha;const k0=m.k0;const pr=this._lit?.4:.03;for(let i=k0;i<a.length-1;i++)a[i]=Math.random()<pr?1:a[i]*(this._lit?.8:.7);a[a.length-1]=this._lit?1:.5;m.geometry.attributes.iAlpha.needsUpdate=true}},
   async build(W,ctx){const T=ctx.THREE,V=T.Vector3,{part,merge}=ctx;seed=2024;
     const add=(geo,mat)=>{const m=new T.Mesh(geo,mat);W.add(m);return m};
     const stoneMat=new T.MeshStandardMaterial({vertexColors:true,roughness:.85,metalness:.02});
@@ -154,6 +158,9 @@ const def={
       const cl=ctx.makeBB(puffs.length,ctx.BBcloud,{map:ctx.cloudTex,order:1});puffs.forEach((p,i)=>{cl.A.pos.set([p[0],p[1],p[2]],i*3);cl.A.size[i]=p[3];cl.A.col.set([1,1,1],i*3);cl.A.alpha[i]=.9});cl.dirty();W.add(cl)}
     const lamp=[];for(let i=0;i<SEINE.length-1;i++){const a=SEINE[i],b=SEINE[i+1];lamp.push([(a[0]+b[0])/2,6,(a[1]+b[1])/2,5,0xffd890,.5])}
     const gm=ctx.trackGlows(W,[...lamp,...sparkle]);gm.k0=gm.A.alpha.length-sparkle.length;def._spark=gm;
+    {const K=makeKit(ctx,77),cr=[];const side=(A,B,t0,t1,n,off)=>{const dx=B[0]-A[0],dz=B[1]-A[1],l=Math.hypot(dx,dz),nx=-dz/l,nz=dx/l;const out=[];for(let i=0;i<n;i++){const t=t0+(t1-t0)*rnd(),o=(rnd()<.5?-1:1)*(off+rnd()*5);out.push([A[0]+dx*t+nx*o,0,A[1]+dz*t+nz*o])}return out};
+      cr.push(K.crowd(side(ARC,OBEL,.12,.62,140,19)));cr.push(K.crowd(side(EIFFEL,[-310,435],.22,.75,110,14)));
+      const ring=[];for(let i=0;i<70;i++){const a=rnd()*6.28,r=24+rnd()*14;ring.push([OBEL[0]+Math.cos(a)*r,0,OBEL[1]+Math.sin(a)*r])}cr.push(K.crowd(ring));def._crowds=cr}
     await ctx.step(.98)}
 };
 function riverAt(u){const n=SEINE.length-1,f=Math.max(0,Math.min(.9999,u))*n,i=Math.floor(f),t=f-i,a=SEINE[i],b=SEINE[i+1];return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,0,Math.atan2(b[1]-a[1],b[0]-a[0])]}
