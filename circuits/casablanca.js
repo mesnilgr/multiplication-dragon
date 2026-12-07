@@ -18,7 +18,9 @@ const def={
       [-590,20,-110],[-620,26,-10],[-565,28,72],[-455,24,100],[-335,20,112],[-225,24,122],[-185,34,215],[-170,38,292],[-112,34,330],[-40,22,333],[40,30,330],[118,40,300],
       [205,40,250],[290,36,212],[380,32,150],[478,26,62],[565,20,-18],[635,13,-128]],
   tight:[],
-  tick(t,dt,live){if(this._crowds&&live)for(const c of this._crowds)c&&c.update(t,live);
+  tick(t,dt,live){if(this._crowds&&live)for(const c of this._crowds)c&&c.update(t,live);if(this._mov)for(const m of this._mov)m.update(t,live);
+    if(this._laser)this._laser.material.opacity=.35+.2*Math.sin(t*3);
+    if(live&&live.racing&&live.player){const p=live.player.mesh.position;if(Math.hypot(p.x-PLACE[0],p.z-PLACE[1])<260){const T=p.constructor;for(let k=0;k<3;k++){const a=Math.random()*6.28;live.emit(new T(PLACE[0],6,PLACE[1]),new T(Math.cos(a)*3,16+Math.random()*6,Math.sin(a)*3),1.3,1.4,Math.random()<.5?0xcff4ff:0xffffff,.6)}}}
     let mn=0;if(live&&live.racing&&live.player){const p=live.player.mesh.position;mn=Math.hypot(p.x-MIN[0],p.z-MIN[1])<160?1:0;if(mn&&!this._mnT){this._mnT=1;live.toast('✨ Le minaret s’illumine à ton passage !')}if(!mn&&Math.hypot(p.x-MIN[0],p.z-MIN[1])>300)this._mnT=0;
       const ds=Math.hypot(p.x-STAD[0],p.z-STAD[1]);if(ds<110&&!this._olaT){this._olaT=1;live.toast('🏟️ Le stade fait la ola pour toi !')}if(ds>300)this._olaT=0}
     const G=this._glow;if(G){const a=G.A.alpha;a[G.k0]=.45+.55*Math.max(0,Math.sin(t*2.2));a[G.k0+1]=mn?.75+.25*Math.sin(t*9):.6+.4*Math.sin(t*1.3);if(G.A.size)G.A.size[G.k0+1]=mn?44:22,G.geometry.attributes.iSize.needsUpdate=true;G.geometry.attributes.iAlpha.needsUpdate=true}
@@ -126,7 +128,19 @@ const def={
     def._obs=[[MIN[0],MIN[1],12,176],[HALL[0],HALL[1],60,44],[HANK[0],HANK[1],8,60],[WIL[0],WIL[1],9,78],[STAD[0],STAD[1],0,0]];
     {const cr=[];const st=[];const[x,z]=STAD,A=88,B=66;for(let row=0;row<6;row++){const r=.76+row*.04,y=2+24*(r-.72)/.28;for(let k=0;k<64;k++){const a=k/64*Math.PI*2+row*.05;st.push([x+Math.cos(a)*A*r,y,z+Math.sin(a)*B*r,-a+Math.PI/2])}}
       cr.push(K.crowd(st,{R:95,scale:1.6,ola:[x,z]}));const be=[];for(let i=0;i<120;i++){const bx=-600+K.rnd()*520;if(Math.abs(bx-HANK[0])<70)continue;be.push([bx,2,coastZ(bx)+20+K.rnd()*12])}cr.push(K.crowd(be));
-      const pl=[];for(let i=0;i<60;i++){const a=K.rnd()*6.28,r=20+K.rnd()*16;pl.push([PLACE[0]+Math.cos(a)*r,2.2,PLACE[1]+Math.sin(a)*r])}cr.push(K.crowd(pl));def._crowds=cr}
+      const pl=[];for(let i=0;i<60;i++){const a=K.rnd()*6.28,r=20+K.rnd()*16;pl.push([PLACE[0]+Math.cos(a)*r,2.2,PLACE[1]+Math.sin(a)*r])}cr.push(K.crowd(pl));def._crowds=cr;
+      const M=[],T=K.T;
+      /* rayon laser vert du minaret, vers l'est */
+      {const len=900,g=new T.CylinderGeometry(.6,.6,len,6,1,true);g.rotateZ(Math.PI/2+.06);g.translate(MIN[0]+len/2,174+len/2*Math.sin(.06),MIN[1]);const m=new T.Mesh(g,new T.MeshBasicMaterial({color:0x6cffb0,transparent:true,opacity:.45,blending:T.AdditiveBlending,depthWrite:false,fog:false}));K.add(m);def._laser=m}
+      /* tramway sur le boulevard de la Corniche */
+      {const x0=-620,x1=100,zr=-82;const car=[K.part(new T.BoxGeometry(14,4.6,4.4),0xffffff,[0,3,0]),K.part(new T.BoxGeometry(14.2,1,4.6),0xe0682a,[0,1.4,0]),K.part(new T.BoxGeometry(13.6,1.6,4.5),0x4a6a8a,[0,3.8,0]),K.part(new T.BoxGeometry(14.2,.5,4.6),0xe0682a,[0,5.2,0])];
+        K.addMerged([K.box(740,.3,1.2,0x7a7a7a,(x0+x1)/2,2.2,zr-1.4),K.box(740,.3,1.2,0x7a7a7a,(x0+x1)/2,2.2,zr+1.4)]);let told=-99;
+        M.push(K.movers(car,3,(i,t,live)=>{const L=x1-x0,u=(t*14)%(2*L),s=u<L?u:2*L-u,dir=u<L?1:-1;const x=x0+s-dir*i*14.5;if(i===0&&live&&live.player&&live.racing){const p=live.player.mesh.position;if(Math.hypot(p.x-x,p.z-zr)<90&&t-told>5){told=t;live.sfx('bell');if(!def._tramT){def._tramT=1;live.toast('🚋 Le tramway te dit bonjour !')}}}return[Math.max(x0,Math.min(x1,x)),2.3,zr,0]}))}
+      /* surfeurs sur les vagues de la Corniche */
+      {const S=[];for(let i=0;i<8;i++)S.push([-600+K.rnd()*500,K.rnd()*6,.6+K.rnd()*.5]);
+        M.push(K.movers([K.part(new T.BoxGeometry(.9,.2,3.6),0xffffff,[0,0,0]),K.part(new T.CylinderGeometry(.3,.35,1.6,6),0xff5a5a,[0,1,0]),K.part(new T.SphereGeometry(.3,8,6),0x8a5a3a,[0,2.1,0])],S.length,(i,t)=>{const s=S[i];const x=s[0]+Math.sin(t*.2*s[2]+s[1])*60;const z=coastZ(x)-14-Math.abs(Math.sin(t*.5+s[1]))*16;return[x,.4+Math.sin(t*2+s[1])*.4,z,Math.PI/2*Math.sign(Math.cos(t*.2*s[2]+s[1])),0,Math.sin(t*1.7+i)*.15,1.6]}))}
+      M.push(K.flock(MIN[0],120,MIN[1],50,16,{sound:'gull'}),K.flock(620,40,-40,60,18),K.flock(-300,30,-150,60,14));
+      def._mov=M}
     await ctx.step(.98)}
 };
 export default def;

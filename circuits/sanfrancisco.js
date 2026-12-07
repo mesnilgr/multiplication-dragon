@@ -16,7 +16,7 @@ const def={
   cp:[[435,20,-60],[410,22,-170],[300,20,-280],[195,18,-370],[90,22,-390],[-40,28,-410],[-170,36,-455],[-280,42,-470],[-360,42,-410],[-360,42,-340],[-360,40,-260],[-360,42,-180],[-360,40,-100],
       [-320,48,-25],[-230,56,60],[-170,82,200],[-150,104,300],[-60,88,335],[40,72,262],[100,66,160],[100,66,40],[140,78,-40],[225,88,-82],[310,64,-20],[395,34,40],[452,22,20]],
   tight:[{p:[-360,42,-340],r:60},{p:[-360,42,-180],r:60}],
-  tick(t,dt,live){if(this._crowds&&live)for(const c of this._crowds)c&&c.update(t,live);const C=this._cars;
+  tick(t,dt,live){if(this._crowds&&live)for(const c of this._crowds)c&&c.update(t,live);if(this._mov)for(const m of this._mov)m.update(t,live);const C=this._cars;
     let chase=null;if(C&&live&&live.racing&&live.player){const p=live.player.mesh.position;if(Math.abs(p.x-CABLE.x)<60&&p.z>CABLE.z0-20&&p.z<CABLE.z1+20)chase=(p.z-CABLE.z0)/(CABLE.z1-CABLE.z0);
       if(chase!=null){if(!this._ding||t-this._ding>3.5){this._ding=t;live.sfx('bell');if(!this._dingT){this._dingT=1;live.toast('🔔 Ding ding ! Le cable car fait la course avec toi !')}}}else if(this._dingT&&Math.abs(p.x-CABLE.x)>200)this._dingT=0}
     if(C){for(let i=0;i<C.list.length;i++){const c=C.list[i];if(i===0&&chase!=null){const tg=Math.min(1,Math.max(0,chase+.06));c.u+=(tg-c.u)*Math.min(1,(dt||.016)*3);c.v=tg>c.u?1:-1}else c.u+=c.v*.0012;if(c.u>1){c.u=1;c.v=-c.v}if(c.u<0){c.u=0;c.v=-c.v}const z=CABLE.z0+(CABLE.z1-CABLE.z0)*c.u,x=CABLE.x+(c.v>0?3:-3);C.d.position.set(x,landH(x,z)+.2,z);C.d.rotation.set(0,0,0);C.d.updateMatrix();C.mesh.setMatrixAt(i,C.d.matrix)}C.mesh.instanceMatrix.needsUpdate=true}
@@ -70,7 +70,22 @@ const def={
     {for(const tz of[GG.t1,GG.t2])for(const sx of[-1,1])extra.push([GG.x+sx*GG.half,GG.top+9,tz,4,0xff5040,.8])}
     const gm=ctx.trackGlows(W,extra);gm.k0=gm.A.alpha.length-extra.length;def._beacon=gm;
     {const cr=[],pt=(x,z)=>[x,landH(x,z),z];const emb=[];for(let i=0;i<120;i++){const x=392+K.rnd()*22,z=-140+K.rnd()*130;if(landH(x,z)>.5)emb.push(pt(x,z))}cr.push(K.crowd(emb));
-      const coit=[];for(let i=0;i<70;i++){const a=K.rnd()*6.28,r=14+K.rnd()*14;coit.push(pt(COIT[0]+Math.cos(a)*r,COIT[1]+Math.sin(a)*r))}cr.push(K.crowd(coit));def._crowds=cr}
+      const coit=[];for(let i=0;i<70;i++){const a=K.rnd()*6.28,r=14+K.rnd()*14;coit.push(pt(COIT[0]+Math.cos(a)*r,COIT[1]+Math.sin(a)*r))}cr.push(K.crowd(coit));def._crowds=cr;
+      const M=[],T=K.T;
+      /* voitures sur le Golden Gate */
+      {const N=26,cols=[0xff5a5a,0xffffff,0x4ab8ff,0xffd24a,0x333a44,0x7cf28a],C=[];for(let i=0;i<N;i++)C.push({u:K.rnd(),dir:i%2?1:-1,sp:.03+K.rnd()*.02});
+        const m=K.movers([K.part(new T.BoxGeometry(2.4,1.4,4.6),0xffffff,[0,.7,0]),K.part(new T.BoxGeometry(2.2,1,2.4),0xcfe8ff,[0,1.8,-.2])],N,(i,t)=>{const c=C[i];const u=((c.u+t*c.sp*c.dir)%1+1)%1;const z=GG.zN-20+(GG.zS-GG.zN+40)*u;return[GG.x+(c.dir>0?4:-4),GG.deck+.6,z,c.dir>0?0:Math.PI]});
+        const col=new T.Color();for(let i=0;i<N;i++)m.mesh.setColorAt(i,col.setHex(cols[i%cols.length]));M.push(m)}
+      /* voiliers dans la baie (loin de la piste) */
+      {const paths=[];for(let k=0;k<30&&paths.length<9;k++){const cx=-200+K.rnd()*560,cz=-230-K.rnd()*180,r=25+K.rnd()*35;let ok=true;for(let a=0;a<6.28;a+=.4){const x=cx+Math.cos(a)*r,z=cz+Math.sin(a)*r;if(landH(x,z)>-2||ctx.distToTrack2D(x,z,30)<26)ok=false}if(ok)paths.push([cx,cz,r,K.rnd()*6,K.rnd()<.5?1:-1])}
+        const sp=[K.part(new T.BoxGeometry(2.6,1.2,8),0xffffff,[0,.4,0]),K.part(new T.CylinderGeometry(.12,.12,12,4),0x8a6a45,[0,7,0]),K.part(K.prismGeo(.1,5,10),0xfffbea,[0,1.4,0],[0,Math.PI/2,0],[1,1,1]),K.part(new T.BoxGeometry(2.8,.4,8.2),0x2f74c0,[0,-.1,0])];
+        if(paths.length)M.push(K.movers(sp,paths.length,(i,t)=>{const p=paths[i],a=p[3]+t*.06*p[4];return[p[0]+Math.cos(a)*p[2],.2+Math.sin(t*1.5+i)*.2,p[1]+Math.sin(a)*p[2],-a+(p[4]>0?0:Math.PI),Math.sin(t*1.1+i)*.05,Math.sin(t*.9+i)*.08]}))}
+      /* otaries sur des pontons flottants, elles aboient au passage */
+      {const dock=[470,-200];const Pd=[K.box(26,1,12,0x8a7a62,dock[0],-.2,dock[1]),K.box(18,1,10,0x8a7a62,dock[0]+6,-.2,dock[1]+16)];K.addMerged(Pd);const L=[];for(let i=0;i<9;i++)L.push([dock[0]-10+K.rnd()*20,dock[1]-4+K.rnd()*8+(i>5?16:0),K.rnd()*6]);let told=-99;
+        M.push(K.movers([K.part(new T.SphereGeometry(1,10,8),0x6a4a32,[0,.8,0],0,[1,.8,2]),K.part(new T.SphereGeometry(.6,8,6),0x6a4a32,[0,1.9,1.4]),K.part(new T.BoxGeometry(2.2,.2,.6),0x5a3a28,[0,.3,-1.6])],L.length,(i,t,live)=>{if(i===0&&live&&live.player&&live.racing){const p=live.player.mesh.position;if(Math.hypot(p.x-dock[0],p.z-dock[1])<110&&t-told>4){told=t;live.sfx('bark');if(!def._barkT){def._barkT=1;live.toast('🦭 Les otaries t’applaudissent !')}}}
+          const l=L[i];return[l[0],.5+Math.abs(Math.sin(t*3+l[2]))*.4,l[1],l[2],-Math.abs(Math.sin(t*2+l[2]))*.3]}))}
+      M.push(K.flock(ALC[0],50,ALC[1],50,18,{sound:'gull'}),K.flock(COIT[0],110,COIT[1],40,12),K.flock(GG.x,GG.top+20,(GG.t1+GG.t2)/2,60,14));
+      def._mov=M}
     await ctx.step(.98)}
 };
 function y0(p){return landH(p[0],p[1])}

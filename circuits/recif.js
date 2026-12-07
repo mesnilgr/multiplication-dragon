@@ -13,7 +13,7 @@ const def={
   cp:[[0,22,-320],[150,20,-335],[290,24,-285],[375,32,-175],[405,40,-50],[385,30,75],[300,22,170],[205,30,236],[110,24,262],[0,18,255],[-90,14,240],[-200,16,200],[-285,8,105],
       [-320,-12,5],[-300,-28,-95],[-225,-2,-195],[-125,18,-280]],
   tight:[{p:[-90,14,240],r:50}],
-  tick(t,dt,live){const pp=live&&live.player&&live.racing?live.player.mesh.position:null;
+  tick(t,dt,live){if(this._mov)for(const m of this._mov)m.update(t,live);const pp=live&&live.player&&live.racing?live.player.mesh.position:null;
     /* algues qui ondulent */
     const K=this._kelp;if(K){for(let i=0;i<K.list.length;i++){const k=K.list[i];K.d.position.set(k[0],k[1],k[2]);K.d.rotation.set(Math.sin(t*.9+k[4])*.12,k[4],Math.cos(t*.7+k[4])*.12);K.d.scale.set(1,k[3],1);K.d.updateMatrix();K.mesh.setMatrixAt(i,K.d.matrix)}K.mesh.instanceMatrix.needsUpdate=true}
     /* bancs de poissons : ils tournent, et s'écartent quand un dragon passe */
@@ -90,6 +90,24 @@ const def={
     {const n=260,bb=ctx.makeBB(n,ctx.BBglow,{add:true,order:2});bb.n=n;bb.base=new Float32Array(n);bb.top=new Float32Array(n);
       for(let i=0;i<n;i++){const x=(K.rnd()-.5)*900,z=(K.rnd()-.5)*900,y=floorH(x,z);bb.A.pos.set([x,y+K.rnd()*140,z],i*3);bb.A.size[i]=.8+K.rnd()*1.6;bb.A.col.set([.8,.95,1],i*3);bb.A.alpha[i]=.55;bb.base[i]=y;bb.top[i]=148}
       bb.dirty();W.add(bb);def._bub=bb}
+    {const M=[];
+      /* tortues de mer */
+      {const tp=[K.part(new T.SphereGeometry(2,14,8),0x4f8a3a,[0,.3,0],0,[1.2,.5,1.5]),K.part(new T.SphereGeometry(1.9,14,6),0xd9c27a,[0,0,0],0,[1.15,.25,1.45]),K.part(new T.SphereGeometry(.8,10,8),0x9fcf7a,[0,.3,3.4]),K.part(new T.BoxGeometry(5.6,.2,1.2),0x9fcf7a,[0,0,1.2],[0,.25,0]),K.part(new T.BoxGeometry(3,.2,.8),0x9fcf7a,[0,0,-1.8])];
+        const TT=[[60,60,-150,90],[250,45,40,80],[-180,40,60,70],[-60,70,120,100]];
+        M.push(K.movers(tp,TT.length,(i,t)=>{const q=TT[i],a=t*.12+i*1.7;return[q[0]+Math.cos(a)*q[3],q[1]+Math.sin(t*.5+i)*5,q[2]+Math.sin(a)*q[3],-a,0,Math.sin(t*1.8+i)*.12,1.4]}))}
+      /* petit sous-marin jaune avec son phare */
+      {const sp=[K.part(new T.CapsuleGeometry(4,12,6,12),0xffd23d,[0,0,0],[Math.PI/2,0,0]),K.part(new T.CylinderGeometry(2,2.4,4,10),0xffd23d,[0,4.5,1]),K.part(new T.CylinderGeometry(.4,.4,4,6),0x8a8a8a,[0,8,1]),K.part(new T.SphereGeometry(1.2,10,8),0xfff8c0,[0,0,10.2]),K.part(new T.BoxGeometry(6,.4,2),0xff9a3c,[0,0,-9]),K.part(new T.BoxGeometry(.4,5,2),0xff9a3c,[0,0,-9])];
+        for(let k=0;k<3;k++)sp.push(K.part(new T.CylinderGeometry(1,1,.4,12),0x5ec8ff,[4.05,.5,-3+k*3.4],[0,0,Math.PI/2]));
+        M.push(K.movers(sp,1,(i,t)=>{const a=t*.05;return[Math.cos(a)*300,82+Math.sin(t*.4)*5,Math.sin(a)*240,-a,0,Math.sin(t*.6)*.06]}))}
+      /* crabes qui courent sur le sable près du coffre */
+      {const C=[];for(let i=0;i<10;i++)C.push([CHEST[0]+(K.rnd()-.5)*60,CHEST[1]+(K.rnd()-.5)*50,K.rnd()*6]);
+        const cp=[K.part(new T.SphereGeometry(1,10,6),0xe8473a,[0,.5,0],0,[1.3,.5,1]),K.part(new T.BoxGeometry(3.6,.2,.2),0xe8473a,[0,.4,0]),K.part(new T.SphereGeometry(.45,8,6),0xe8473a,[1.6,.7,.8]),K.part(new T.SphereGeometry(.45,8,6),0xe8473a,[-1.6,.7,.8]),K.part(new T.SphereGeometry(.15,6,4),0x111111,[.3,1.1,.6]),K.part(new T.SphereGeometry(.15,6,4),0x111111,[-.3,1.1,.6])];
+        M.push(K.movers(cp,C.length,(i,t)=>{const c=C[i],x=c[0]+Math.sin(t*.6+c[2])*10;return[x,floorH(x,c[1])+.2,c[1],0,0,Math.sin(t*12+i)*.08,1.2]}))}
+      def._mov=M}
+    /* étoiles de mer et coquillages */
+    {const S=[];for(let i=0;i<120;i++){const x=(K.rnd()-.5)*900,z=(K.rnd()-.5)*800,y=floorH(x,z);if(y<-10)continue;const c=[0xff7a3c,0xff4a6a,0xffd24a,0xb46cff][i%4];
+        if(i%3){const g=new T.CylinderGeometry(1.4,1.4,.4,5);S.push(K.part(g,c,[x,y+.2,z],[0,K.rnd()*6,0],[1,1,1]));for(let k=0;k<5;k++){const a=k/5*Math.PI*2;S.push(K.part(new T.ConeGeometry(.6,2.4,4),c,[x+Math.cos(a)*1.6,y+.2,z+Math.sin(a)*1.6],[Math.PI/2,0,-a+Math.PI/2]))}}
+        else S.push(K.part(new T.SphereGeometry(1,10,6,0,Math.PI*2,0,Math.PI/2),0xfff1e0,[x,y,z],0,[1,.5,1.2]))}K.addMerged(S)}
     ctx.trackGlows(W,[[CHEST[0],floorH(CHEST[0],CHEST[1])+4,CHEST[1],16,0xffd23d,.8]]);
     await ctx.step(.98)}
 };

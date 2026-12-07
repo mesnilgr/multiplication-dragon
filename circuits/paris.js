@@ -14,7 +14,7 @@ const def={
       [-330,42,290],[-440,60,160],[-535,76,250],[-450,90,362],[-350,82,345],[-262,50,205],[-200,18,85],[-150,14,38],[-118,18,-8],[-62,26,-30],[-5,34,-30],[70,22,-30],[165,42,-28],
       [225,34,30],[300,62,140],[385,55,72],[362,48,-80],[252,72,-320],[150,95,-500],[60,100,-578],[-35,92,-492],[-120,60,-300],[-142,38,-130],[-185,26,-66],[-240,22,-61]],
   tight:[{p:[-520,18,-159],r:75},{p:[-430,13,260],r:75}],
-  tick(t,dt,live){if(this._crowds&&live)for(const c of this._crowds)c&&c.update(t,live);
+  tick(t,dt,live){if(this._crowds&&live)for(const c of this._crowds)c&&c.update(t,live);if(this._mov)for(const m of this._mov)m.update(t,live);
     let lit=0;if(live&&live.racing){const L=live.leader;if(L){const p=L.mesh.position;const d=Math.hypot(p.x-EIFFEL[0],p.z-EIFFEL[1]);lit=d<170?1:0;if(lit&&!this._litOn){this._litOn=1;if(L.isP)live.toast('✨ La tour Eiffel scintille pour toi !');else live.toast(`✨ La tour Eiffel scintille pour ${L.name}, en tête !`)}if(!lit&&d>260)this._litOn=0}}
     this._lit=lit;
     if(this._boats){const B=this._boats;for(let i=0;i<B.list.length;i++){const b=B.list[i];b.u+=b.v*.0004;if(b.u>1)b.u-=1;if(b.u<0)b.u+=1;const p=riverAt(b.u),q=riverAt(Math.min(1,Math.max(0,b.u+.002*Math.sign(b.v))));
@@ -160,7 +160,22 @@ const def={
     const gm=ctx.trackGlows(W,[...lamp,...sparkle]);gm.k0=gm.A.alpha.length-sparkle.length;def._spark=gm;
     {const K=makeKit(ctx,77),cr=[];const side=(A,B,t0,t1,n,off)=>{const dx=B[0]-A[0],dz=B[1]-A[1],l=Math.hypot(dx,dz),nx=-dz/l,nz=dx/l;const out=[];for(let i=0;i<n;i++){const t=t0+(t1-t0)*rnd(),o=(rnd()<.5?-1:1)*(off+rnd()*5);out.push([A[0]+dx*t+nx*o,0,A[1]+dz*t+nz*o])}return out};
       cr.push(K.crowd(side(ARC,OBEL,.12,.62,140,19)));cr.push(K.crowd(side(EIFFEL,[-310,435],.22,.75,110,14)));
-      const ring=[];for(let i=0;i<70;i++){const a=rnd()*6.28,r=24+rnd()*14;ring.push([OBEL[0]+Math.cos(a)*r,0,OBEL[1]+Math.sin(a)*r])}cr.push(K.crowd(ring));def._crowds=cr}
+      const ring=[];for(let i=0;i<70;i++){const a=rnd()*6.28,r=24+rnd()*14;ring.push([OBEL[0]+Math.cos(a)*r,0,OBEL[1]+Math.sin(a)*r])}cr.push(K.crowd(ring));def._crowds=cr;
+      const M=[];
+      /* grande roue au bout du Champ-de-Mars */
+      {const dx=-310-EIFFEL[0],dz=435-EIFFEL[1],l=Math.hypot(dx,dz),ux=dx/l,uz=dz/l,cx=EIFFEL[0]+dx*.86,cz=EIFFEL[1]+dz*.86,R=24,H=30,ry=Math.atan2(ux,uz)+Math.PI/2;const T=K.T,Pp=[];
+        for(const s of[-1,1]){Pp.push(K.beam([cx+uz*s*5-ux*14,0,cz-ux*s*5-uz*14],[cx,H,cz],.8,.6,0xe8e8ee),K.beam([cx+uz*s*5+ux*14,0,cz-ux*s*5+uz*14],[cx,H,cz],.8,.6,0xe8e8ee))}K.addMerged(Pp);
+        const wheel=new T.Group();wheel.position.set(cx,H,cz);wheel.rotation.y=ry;const wm=new T.MeshStandardMaterial({color:0xf2f2f6,metalness:.4,roughness:.4});
+        for(const s of[-1.2,1.2]){const tr=new T.Mesh(new T.TorusGeometry(R,.5,6,48),wm);tr.position.z=s;wheel.add(tr)}for(let k=0;k<16;k++){const sp=new T.Mesh(new T.BoxGeometry(.35,R*2,.35),wm);sp.rotation.z=k/16*Math.PI;wheel.add(sp)}
+        K.add(wheel);const N=16,cols=[0xff6f91,0x4ab8ff,0xffd24a,0x7cf28a];
+        const gm=K.movers([K.part(new T.BoxGeometry(3,3,3.4),0xffffff,[0,-2.2,0]),K.part(new T.BoxGeometry(3.4,.4,3.8),0xffffff,[0,-.5,0])],N,(i,t)=>{const a=i/N*Math.PI*2+t*.12;const lx=Math.cos(a)*R,ly=Math.sin(a)*R;return[cx+Math.cos(ry)*lx,H+ly,cz-Math.sin(ry)*lx,ry]});
+        const col=new T.Color();for(let i=0;i<N;i++)gm.mesh.setColorAt(i,col.setHex(cols[i%4]));M.push({update:(t,l)=>{wheel.rotation.z=t*.12;gm.update(t,l)}})}
+      /* montgolfières au-dessus de Paris */
+      {const B=[];const pal=[[0xff5a5a,0xffd24a],[0x4ab8ff,0xffffff],[0x8a5bd0,0xff8fd0],[0x4fd17a,0xffd24a],[0xff9a3c,0xffffff],[0x2f74c0,0xff5a5a]];
+        for(let k=0;k<6;k++){const c=pal[k],cx=(rnd()-.5)*900,cz=(rnd()-.5)*900,y=150+rnd()*60,ph=rnd()*6;M.push(K.movers(K.balloonParts(c[0],c[1]),1,(i,t)=>[cx+Math.cos(t*.02+ph)*120,y+Math.sin(t*.3+ph)*5,cz+Math.sin(t*.02+ph)*120,t*.05]))}}
+      /* pigeons et mouettes */
+      M.push(K.flock(OBEL[0],40,OBEL[1],40,18,{col:0xb8bcc8,sound:'gull'}),K.flock(ND[0],60,ND[1],50,16,{col:0xffffff}),K.flock(EIFFEL[0],140,EIFFEL[1],45,12,{col:0xb8bcc8}));
+      def._mov=M}
     await ctx.step(.98)}
 };
 function riverAt(u){const n=SEINE.length-1,f=Math.max(0,Math.min(.9999,u))*n,i=Math.floor(f),t=f-i,a=SEINE[i],b=SEINE[i+1];return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,0,Math.atan2(b[1]-a[1],b[0]-a[0])]}

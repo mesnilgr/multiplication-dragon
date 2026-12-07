@@ -63,4 +63,15 @@ export function makeKit(ctx,seed0=1){const T=ctx.THREE,V=T.Vector3,{part,merge}=
         let w=0;if(ola){const a=Math.atan2(q.z-ola[1],q.x-ola[0]);w=Math.max(0,Math.sin(a*2-t*(2+q.ex*3)))**6}
         const j=Math.max(q.ex,w);const dy=j*Math.abs(Math.sin(t*9+q.ph))*1.4*scale*.5;put(q,i,dy,1+j*.12*Math.sin(t*18+q.ph))}
       im.instanceMatrix.needsUpdate=true;if(near&&t-o.lastCheer>8){o.lastCheer=t;live.sfx('cheer')}}};return o};
-  return{crowd,T,V,rnd,add,stone,lam,box,cyl,dome,prism,prismGeo,beam,colonnade,row,addMerged,ground,flat,disk,strip,water,segD,polyD,trees,blocks,grid,clouds,puffRing,terrain,part,merge}}
+  /* objets animés instanciés : fn(i,t,live) -> [x,y,z, ry,rx,rz, s, sy] */
+  const movers=(parts,n,fn,mat)=>{const im=new T.InstancedMesh(merge(parts),mat||new T.MeshLambertMaterial({vertexColors:true}),n);im.frustumCulled=false;add(im);const dm=new T.Object3D();
+    const o={mesh:im,update(t,live){for(let i=0;i<n;i++){const q=fn(i,t,live);if(!q)continue;dm.position.set(q[0],q[1],q[2]);dm.rotation.set(q[4]||0,q[3]||0,q[5]||0);const sc=q[6]??1;dm.scale.set(sc,sc*(q[7]??1),sc);dm.updateMatrix();im.setMatrixAt(i,dm.matrix)}im.instanceMatrix.needsUpdate=true}};o.update(0,null);return o};
+  const birdParts=(col=0xffffff,tip=0x333333)=>[part(new T.SphereGeometry(.35,8,6),col,[0,0,0],0,[.8,.7,1.6]),part(new T.BoxGeometry(1.6,.08,.6),col,[.75,.25,0],[0,0,.45]),part(new T.BoxGeometry(1.6,.08,.6),col,[-.75,.25,0],[0,0,-.45]),part(new T.BoxGeometry(.4,.09,.5),tip,[1.55,.6,0],[0,0,.45]),part(new T.BoxGeometry(.4,.09,.5),tip,[-1.55,.6,0],[0,0,-.45]),part(new T.ConeGeometry(.12,.4,5),0xffb020,[0,0,.75],[Math.PI/2,0,0])];
+  /* volée d'oiseaux qui tournent autour d'un point ; ils s'envolent plus haut quand un dragon passe */
+  const flock=(cx,cy,cz,r,n,{col=0xffffff,scale=2.2,sound=null}={})=>{const B=[];for(let i=0;i<n;i++)B.push({a:rnd()*6.28,r:r*(.5+rnd()*.6),y:(rnd()-.5)*14,sp:(.25+rnd()*.25)*(rnd()<.5?1:-1),ph:rnd()*6});let up=0,told=-99;
+    return movers(birdParts(col),n,(i,t,live)=>{if(i===0&&live&&live.player&&live.racing){const p=live.player.mesh.position;const near=Math.hypot(p.x-cx,p.z-cz)<r+60&&Math.abs(p.y-cy)<70;up+=((near?1:0)-up)*.03;if(near&&sound&&t-told>6){told=t;live.sfx(sound)}}
+      const b=B[i],a=b.a+t*b.sp*(1+up*1.5);return[cx+Math.cos(a)*b.r*(1+up*.6),cy+b.y+up*35+Math.sin(t*1.3+b.ph)*2,cz+Math.sin(a)*b.r*(1+up*.6),-a+(b.sp>0?Math.PI:0),0,Math.sin(t+b.ph)*.2,scale,.6+.4*Math.abs(Math.sin(t*(8+up*6)+b.ph))]})};
+  /* montgolfière : list de couleurs */
+  const balloonParts=(c1,c2)=>{const P=[];for(let k=0;k<8;k++){const g=new T.SphereGeometry(9,4,12,k*Math.PI/4,Math.PI/4);P.push(part(g,k%2?c1:c2,[0,14,0],0,[1,1.2,1]))}P.push(part(new T.ConeGeometry(5.4,7,8,1,true),c1,[0,2.6,0],[Math.PI,0,0]));P.push(part(new T.BoxGeometry(3,2.2,3),0x8a5a2b,[0,-3,0]));
+    for(const[x,z]of[[-1.3,-1.3],[1.3,-1.3],[-1.3,1.3],[1.3,1.3]])P.push(part(new T.CylinderGeometry(.06,.06,4.6,3),0x5a4030,[x,-.4,z]));return P};
+  return{movers,birdParts,flock,balloonParts,crowd,T,V,rnd,add,stone,lam,box,cyl,dome,prism,prismGeo,beam,colonnade,row,addMerged,ground,flat,disk,strip,water,segD,polyD,trees,blocks,grid,clouds,puffRing,terrain,part,merge}}
