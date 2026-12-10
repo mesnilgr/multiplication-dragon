@@ -32,3 +32,4 @@ Créer `circuits/mon-circuit.js` qui exporte `{laps, cp, tight, build(W, ctx), t
 Ouvrir `index.html` dans un navigateur récent (three.js est chargé depuis un CDN, une connexion internet est nécessaire).
 Sur iPad, « Partager → Sur l'écran d'accueil » l'ouvre en plein écran comme une application.
 Pour publier en ligne : Settings → Pages → Deploy from branch `main`, dossier `/`.
+- Progrès partagés : le jeu publie ses calculs (réussites, erreurs) et l'âge de l'enfant dans la mémoire du navigateur, sous `mesnil.progres`. Les autres jeux de mesnilgr.github.io, comme Chevaliers des Étoiles, reprennent les calculs ratés. Rien ne quitte l'appareil.

@@ -413,6 +413,14 @@ C('div48',5,'Diviser par 4 ou 8',[dvd(36,4),dvd(48,8),dvd(100,4),dvd(64,8),dvd(2
 C('x5dec',5,'Multiplier par 5 ou 50',[mul(1.2,5),mul(14,5),mul(0.4,50),mul(8,50),mul(2.5,5),mul(16,50)].map(f=>({...f,lab:'Fois 5, fois 50',dec:1})));
 
 let PROG=store.get('prog',{}),TO=store.get('to',{}),AGE=store.get('age',7);
+/* Progrès partagés entre les jeux de mesnilgr.github.io (même site = même mémoire du navigateur ; rien ne quitte l'appareil).
+   Chaque jeu écrit sa partie de localStorage['mesnil.progres'] : { v:1, age, maj, jeux:{ 'course-des-dragons':{ nom, maj, calculs:{ '7×8':{ txt, say, ans, ok, rate } } } } } */
+let pubAt=0;
+function publierProgres(force){const now=Date.now();if(!force&&now-pubAt<2000)return;pubAt=now;
+ try{const K='mesnil.progres';const all=JSON.parse(localStorage.getItem(K)||'{}')||{};const calculs={};
+  for(const[k,p]of Object.entries(PROG)){const f=FMAP[k];if(!f||!p.n)continue;calculs[f.s]={txt:f.txt,say:f.say,ans:f.ans,ok:p.ok||0,rate:p.wr||0}}
+  all.v=1;all.jeux=all.jeux||{};if(store.get('age',null))all.age=AGE;all.jeux['course-des-dragons']={nom:'Course des Dragons',maj:now,calculs};all.maj=now;localStorage.setItem(K,JSON.stringify(all))}catch(e){}}
+publierProgres(true);
 const INT=[0,10*60e3,864e5,3*864e5,7*864e5,21*864e5];
 const today=()=>new Date().toDateString();
 const mastered=p=>p&&p.ok>=3&&p.days.length>=2;
@@ -440,7 +448,7 @@ function record(f,good,sec){const p=PROG[f.k]||(PROG[f.k]={n:0,ok:0,wr:0,days:[]
   else{p.wr++;p.box=0;p.last=false;relearn.push({k:f.k,after:qCount+3})}
   p.due=Date.now()+INT[p.box];
   if(isNew){TO[f.c.id]=good?Math.max(0,TO[f.c.id]||0)+1:0}
-  store.set('prog',PROG);store.set('to',TO)}
+  store.set('prog',PROG);store.set('to',TO);publierProgres()}
 function factColor(p){if(!p)return 0;if(mastered(p))return 4;if(!p.last)return 1;return p.t<3?3:2}
 function stuckFacts(){return Object.entries(PROG).filter(([k,p])=>FMAP[k]&&(p.wr>0||(p.last&&p.t>=3))&&!mastered(p)).sort((a,b)=>(b[1].wr*2+(b[1].last?0:2)+b[1].t/5)-(a[1].wr*2+(a[1].last?0:2)+a[1].t/5)).slice(0,3).map(([k])=>FMAP[k].s)}
 
@@ -1295,7 +1303,7 @@ function renderParents(){const ceil=CEIL[AGE],unl=unlocked().length;const st=stu
     if(b.dataset.x){$('parents').classList.add('hide');refreshMenu();return}
     if(b.dataset.sens){SENS=b.dataset.sens;store.set('sens',SENS);renderParents();return}
     if(b.dataset.pos){POS.on=b.dataset.pos==='1';store.set('posture',POS.on);renderParents();return}
-    if(b.dataset.age){AGE=+b.dataset.age;store.set('age',AGE);renderParents();return}
+    if(b.dataset.age){AGE=+b.dataset.age;store.set('age',AGE);publierProgres(true);renderParents();return}
     if(b.dataset.wipe){if(b.dataset.wipe==='1'){b.dataset.wipe='2';b.textContent='Sûr ? Étoiles, œufs et dragons seront effacés. Toucher encore';return}
       STARS=0;EGG={n:0,h:[0,5]};seenNew=[];SET.color=0;viewIdx=0;SET.circ='iles';SET.name=DRAG[0].name;['stars','egg','seen','color','best','circ'].forEach(k=>{try{localStorage.removeItem('dragons.'+k)}catch(e){}});makeRacers();toast('Le jeu repart de zéro 🐣');renderParents();return}
     if(b.dataset.reset){if(b.dataset.reset==='1'){b.dataset.reset='2';b.textContent='Sûr ? Toucher encore';return}PROG={};TO={};relearn=[];store.set('prog',PROG);store.set('to',TO);renderParents()}}}
