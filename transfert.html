@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Transférer ma progression</title>
+<meta name="theme-color" content="#14122b">
+<meta name="robots" content="noindex">
+<style>
+  :root { --bg:#14122b; --card:#211e42; --ink:#f6f2ff; --muted:#b9b3d6; --gold:#ffc94d; --ok:#5fd06b; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; background:var(--bg); color:var(--ink); font-family: ui-rounded, "SF Pro Rounded", "Nunito", system-ui, -apple-system, sans-serif; }
+  main { max-width: 640px; margin: 0 auto; padding: 28px 20px 40px; }
+  h1 { font-size: 28px; margin: 0 0 8px; }
+  p, li { color: var(--muted); font-size: 16px; line-height: 1.45; }
+  .box { background: var(--card); border-radius: 18px; padding: 16px; margin: 16px 0; }
+  .step { color: var(--gold); font-weight: 800; }
+  ul.saves { list-style:none; padding:0; margin:0; }
+  ul.saves li { color: var(--ink); padding: 6px 0; display:flex; justify-content:space-between; }
+  ul.saves small { color: var(--muted); }
+  a.btn, button { display:inline-block; border:0; border-radius:999px; padding: 14px 20px; font: inherit; font-weight:800; font-size:17px; background: var(--gold); color:#14122b; cursor:pointer; text-decoration:none; margin: 4px 0; }
+  .sec { background:#ffffff1a !important; color: var(--ink) !important; }
+  .ok { color: var(--ok); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Transférer ma progression</h1>
+  <p>Les jeux déménagent sur un nouveau site. Cette page emporte les sauvegardes de cet appareil. Rien n'est effacé ici.</p>
+
+  <div class="box">
+    <p><b>Sauvegardes trouvées sur cet appareil :</b></p>
+    <ul class="saves" id="saves"></ul>
+  </div>
+
+  <div class="box">
+    <p><span class="step">Étape 1.</span> Ouvre le nouveau site et connecte-toi (e-mail, puis le code reçu). Ensuite, reviens sur cette page.</p>
+    <a class="btn sec" id="open" target="_blank" rel="noopener">Ouvrir le nouveau site</a>
+  </div>
+
+  <div class="box">
+    <p><span class="step">Étape 2.</span> Touche ce bouton : le nouveau site s'ouvre et récupère tout.</p>
+    <a class="btn" id="send">Transférer ma progression</a>
+    <p>Si ça ne marche pas : copie le code, puis colle-le sur la page « Récupérer ta progression » du nouveau site.</p>
+    <button class="sec" id="copy" type="button">Copier le code</button> <span id="copied" class="ok"></span>
+  </div>
+</main>
+<script>
+// Address of the new site (set once the Cloudflare project exists).
+const NEW_SITE = "https://famille.gregoire-mesnil.workers.dev";
+const GAMES = [[/^dragons\./, "Course des Dragons"], [/^etoiles\./, "Chevaliers des Étoiles"],
+               [/^spelling-empires/, "Spelling Empires"], [/^mesnil\.progres$/, "Progrès partagés"]];
+const keys = {};
+try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); keys[k] = localStorage.getItem(k); } } catch (e) {}
+const counts = {};
+for (const k of Object.keys(keys)) { const g = (GAMES.find(([re]) => re.test(k)) || [0, "Autre"])[1]; counts[g] = (counts[g] || 0) + 1; }
+document.getElementById("saves").innerHTML = Object.keys(counts).length
+  ? Object.entries(counts).map(([g, n]) => `<li>${g}<small>${n} élément${n > 1 ? "s" : ""}</small></li>`).join("")
+  : "<li>Aucune sauvegarde sur cet appareil.</li>";
+
+const b64url = bytes => { let s = ""; bytes.forEach(b => s += String.fromCharCode(b)); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
+async function encode() {
+  const json = JSON.stringify({ v: 1, from: location.origin, at: new Date().toISOString(), keys });
+  if (window.CompressionStream) {
+    const cs = new Blob([json]).stream().pipeThrough(new CompressionStream("gzip"));
+    return "z." + b64url(new Uint8Array(await new Response(cs).arrayBuffer()));
+  }
+  return "j." + b64url(new TextEncoder().encode(json));
+}
+document.getElementById("open").href = NEW_SITE + "/";
+encode().then(code => {
+  document.getElementById("send").href = NEW_SITE + "/import.html#p=" + code;
+  document.getElementById("copy").onclick = async () => {
+    try { await navigator.clipboard.writeText(code); document.getElementById("copied").textContent = "Copié !"; }
+    catch (e) { prompt("Copie ce code :", code); }
+  };
+});
+</script>
+</body>
+</html>
