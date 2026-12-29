@@ -29,6 +29,14 @@ Jeu de course de dragons en 3D pour apprendre le calcul mental (GS → CM2), pen
 - Pilotage en penchant la tablette, avec aide à la visée et recentrage automatique ; sensibilité Facile / Moyen / Expert dans l'espace parents. On peut aussi glisser le doigt sur l'écran à tout moment : le doigt prend la main, et le penché reprend dès qu'on le lâche.
 - Jeu en paysage : en portrait, un écran « Tourne la tablette » met la course en pause. Si la tablette est posée à plat ou trop penchée, petite pause jusqu'à ce qu'elle soit tenue droite (désactivable dans l'espace parents).
 
+## Grandes lignes et explorateurs
+Neuf mondes à sens unique, faits avec `circuits/voyage.js` (le trajet) et `circuits/lignes.js` (les accessoires et le compagnon de route) :
+Orient-Express, Aéropostale, Transsibérien, Alexandre le Grand, Ibn Battûta, Magellan et Elcano, Amundsen, Concorde, porte-conteneurs.
+
+Le compagnon avance à côté du dragon et grandit à chaque bonne réponse : wagons, sacs de courrier, cavaliers, chameaux, dauphins, chiens, vitesse en Mach, conteneurs. Il se déclare avec `partner` dans le circuit et s'anime avec le suiveur `F` de `lignes.js`.
+
+Dans le menu, les mondes sont rangés en familles (`fam` dans `CIRCUITS`) : villes, fleuves, histoire, explorateurs, lignes.
+
 ## Ajouter un circuit
 
 Créer `circuits/mon-circuit.js` qui exporte `{laps, cp, tight, build(W, ctx), tick(t)}` (voir `circuits/paris.js`, ou `circuits/kit.js` pour les outils partagés), puis l'ajouter à la liste `CIRCUITS` dans `index.html`.

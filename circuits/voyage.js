@@ -39,13 +39,14 @@ export function makeVoyage(cfg){const HW=(cfg.w||70)/2;const C=cfg.ctrl;let ct=n
   def.voyage=true;def.partner=cfg.partner;return def}
 /* ambiances : mélangées avec celle du voyage */
 const MOODS={
+  haut:{zen:[.02,.05,.24],hor:[.62,.82,1],low:[.8,.88,.98],fog:0xc8dcf4,fogN:320,fogF:1250,sunI:2.6,sunCol:0xffffff,hemi:0xe8f2ff},
   snow:{zen:[.55,.66,.82],hor:[.88,.92,.98],low:[.85,.9,.96],fog:0xdfe8f2,fogN:90,fogF:620,sunI:1.9,hemi:0xf0f6ff},
   storm:{zen:[.12,.16,.26],hor:[.38,.43,.52],low:[.2,.27,.36],fog:0x59657a,fogN:70,fogF:560,sunI:.8,sunCol:0xcdd8ee,hemi:0xa8b8d0},
   sand:{zen:[.78,.58,.34],hor:[.92,.74,.48],low:[.85,.66,.4],fog:0xddb37a,fogN:40,fogF:420,sunI:1.6,hemi:0xffe2b0},
   dusk:{zen:[.2,.26,.55],hor:[1,.66,.42],low:[.8,.55,.45],fog:0xe0a884,fogN:180,fogF:950,sunI:2.4,sunCol:0xffb878,hemi:0xf0c8c0},
   night:{zen:[.05,.07,.2],hor:[.25,.24,.45],low:[.1,.13,.3],fog:0x303a63,fogN:120,fogF:800,sunI:.9,sunCol:0xbfd0ff,hemi:0x8a9bd8}};
 let flash=0;
-function weather(kind,k,live,p,V,dt){if(dt<=0||kind==='night'||kind==='dusk')return;const T=p.constructor,r=Math.random,n=kind==='storm'?3:4;
+function weather(kind,k,live,p,V,dt){if(dt<=0||kind==='night'||kind==='dusk'||kind==='haut')return;const T=p.constructor,r=Math.random,n=kind==='storm'?3:4;
   for(let i=0;i<n;i++){if(r()>k)continue;const f=live.player.speed||30,s=V.S[V.near(p.x,p.z)[0]];
     const pos=new T(p.x+s.dx*(15+r()*55)+(r()-.5)*60,p.y+(r()-.2)*30,p.z+s.dz*(15+r()*55)+(r()-.5)*60);
     if(kind==='snow')live.emit(pos,new T((r()-.5)*8,-7-r()*5,(r()-.5)*8),1.6,.7+r()*.7,0xffffff,.1);
