@@ -495,6 +495,7 @@ cough(){tone(180,.12,'triangle',.18,120);setTimeout(()=>tone(160,.14,'triangle',
   cheer(){noise(1.6,700,2600,.16,.5);for(let i=0;i<14;i++)setTimeout(()=>noise(.05,1500,5000,.18,1),80+i*90+Math.random()*60)},
   bell(){tone(1568,.45,'triangle',.2);tone(1568,.45,'triangle',.2,0,.28);tone(2093,.3,'sine',.08,0,.28)},
   claquette(){for(let i=0;i<14;i++)setTimeout(()=>noise(.025,1500,3800,.16,2),i*46+i*i*.8)},
+  coeur(){tone(62,.16,'sine',.3,44);setTimeout(()=>tone(54,.2,'sine',.24,38),210)},
   fusee(){noise(.9,200,1600,.22,.7);tone(110,.8,'sawtooth',.06,330)},
   plouf(){noise(.3,300,1400,.22,1);tone(1500,.12,'sine',.08);setTimeout(()=>tone(2100,.14,'sine',.08),110);setTimeout(()=>tone(1700,.12,'sine',.07),230)},
   galop(){for(let i=0;i<6;i++)setTimeout(()=>noise(.05,300,900,.16,1),i*95)},cloche(){tone(1320,.5,'sine',.12);setTimeout(()=>tone(1180,.6,'sine',.1),220)},
@@ -693,6 +694,7 @@ const CIRCUITS=[
   ,{id:'goutte',fam:'na',name:'La goutte d’eau',short:'Goutte d’eau',emoji:'💧',sub:'Du nuage à la mer, et retour',star:15,voyage:true,src:'circuits/goutte.js'}
   ,{id:'lune',fam:'ex',name:'Apollo 11',short:'Apollo 11',emoji:'🚀',sub:'De la Terre à la Lune, étape par étape',star:40,voyage:true,src:'circuits/lune.js'}
   ,{id:'tour80',fam:'ex',name:'Le tour du monde en 80 jours',short:'80 jours',emoji:'🎩',sub:'Train, paquebot, éléphant et traîneau à voiles',star:60,voyage:true,src:'circuits/tour80.js'}
+  ,{id:'globule',fam:'na',name:'Le globule rouge',short:'Globule',emoji:'🩸',sub:'Un voyage à l’intérieur du corps',star:30,voyage:true,src:'circuits/globule.js'}
   /*LIGNES*/];
 const FAMS=[['vi','🏙️','Villes'],['fl','🏞️','Fleuves'],['hi','🏺','Histoire'],['na','🌿','Nature'],['ex','🧭','Explorer'],['li','🚂','Lignes']];const famOf=c=>c.fam||(c.river?'fl':'vi');let FAM=null;
 let CIRCUIT=null;
@@ -1475,7 +1477,7 @@ $('play').onclick=async()=>{SFX.tap();if(playBusy)return;playBusy=true;const sp=
 let pausedFrom='race';
 $('bPause').onclick=()=>{SFX.tap();if(state==='race'||state==='count'||state==='quiz'){pausedFrom=state;state='pause';$('pause').classList.remove('hide')}};
 $('resume').onclick=()=>{SFX.tap();$('pause').classList.add('hide');state=pausedFrom;last=performance.now()};
-const toMenu=()=>{SFX.tap();stopListen();Q=null;clearGate();$('gq').classList.add('hide');mood(null,0);['pause','end','quiz','hint','parents'].forEach(i=>$(i).classList.add('hide'));$('hud').classList.add('hide');$('menu').classList.remove('hide');$('bParents').classList.remove('hide');state='menu';viewIdx=SET.color;makeRacers();refreshMenu()};
+const toMenu=()=>{SFX.tap();$('geo').classList.remove('on');$('toast').classList.remove('on');toastT=0;stopListen();Q=null;clearGate();$('gq').classList.add('hide');mood(null,0);['pause','end','quiz','hint','parents'].forEach(i=>$(i).classList.add('hide'));$('hud').classList.add('hide');$('menu').classList.remove('hide');$('bParents').classList.remove('hide');state='menu';viewIdx=SET.color;makeRacers();refreshMenu()};
 $('quit').onclick=toMenu;$('toMenu').onclick=toMenu;$('again').onclick=()=>{SFX.tap();startRace()};
 $('bCal').onclick=()=>{SFX.tap();calibrate();toast('Inclinaison recentrée 🎯')};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&(state==='race'||state==='quiz'||state==='count')){pausedFrom=state;state='pause';$('pause').classList.remove('hide')}});

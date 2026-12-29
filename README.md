@@ -35,7 +35,15 @@ Orient-Express, Aéropostale, Transsibérien, Alexandre le Grand, Ibn Battûta, 
 
 Le compagnon avance à côté du dragon et grandit à chaque bonne réponse : wagons, sacs de courrier, cavaliers, chameaux, dauphins, chiens, vitesse en Mach, conteneurs. Il se déclare avec `partner` dans le circuit et s'anime avec le suiveur `F` de `lignes.js`.
 
-Dans le menu, les mondes sont rangés en familles (`fam` dans `CIRCUITS`) : villes, fleuves, histoire, explorateurs, lignes.
+Dans le menu, les mondes sont rangés en familles (`fam` dans `CIRCUITS`) : villes, fleuves, histoire, nature, explorateurs, lignes.
+
+## Nature, espace et tour du monde
+- Famille Nature : la migration des cigognes (`cigogne.js`), le voyage d'une goutte d'eau (`goutte.js`), le globule rouge (`globule.js`, tout le trajet se passe dans un tube).
+- Apollo 11 (`lune.js`) : la fusée compagne perd ses étages selon la position (`TH`), le vaisseau se retourne, l'Aigle se pose. `speed:.78` ralentit la course, `trackY` fait monter la piste, `ciel` décrit le ciel étape par étape. La voiture lunaire est un épilogue d'Apollo 15.
+- Le tour du monde en 80 jours (`tour80.js`) : le véhicule change à chaque étape (table `ET`).
+
+## Le dragon qui grandit
+Chaque dragon garde les étoiles gagnées avec lui (`GROW`, clé `grow`). Il change d'allure à 6, 15 et 30 étoiles (`PALIERS`, `parures`). Il ne perd jamais rien, et la taille ne change pas la vitesse.
 
 ## Ajouter un circuit
 
