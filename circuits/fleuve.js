@@ -33,7 +33,7 @@ export function makeRiver(cfg){
     return h};
   /* piste : au-dessus du fleuve, puis embouchure, puis retour très haut (jamais parcouru) */
   const cp=[];const step=cfg.cpStep||200;const nC=Math.max(8,Math.round(len/step));
-  for(let k=0;k<=nC;k++){const t=k/nC,s=at(t);const wig=Math.sin(k*1.7)*Math.min(8,s.w*.15);cp.push([s.x-s.dz*wig,s.y+(cfg.trackY?cfg.trackY(t,s):18),s.z+s.dx*wig])}
+  for(let k=0;k<=nC;k++){const t=k/nC,s=at(t);const wig=Math.sin(k*1.7)*Math.min(8,s.w*.15);cp.push([s.x-s.dz*wig,s.y+(cfg.trackY?cfg.trackY(t,s):cfg.monture?5:18),s.z+s.dx*wig])}
   const finIdx=cp.length;cp.push([end.x+dirE[0]*230,cfg.finY??14,end.z+dirE[1]*230]);
   const lat=[-dirE[1],dirE[0]];const s0=S[0],dir0=[S[0].dx,S[0].dz];
   cp.push([end.x+dirE[0]*700+lat[0]*400,160,end.z+dirE[1]*700+lat[1]*400]);
@@ -86,4 +86,8 @@ export function makeRiver(cfg){
       ctx.trackGlows(W,cfg.glows?cfg.glows(R):[]);
       def._mov=R.mov;def._crowds=R.crowds;
       await ctx.step(.98)}};
+  /* hauteur du sol tel qu'il est dessiné (mêmes triangles que le terrain), pour marcher dessus */
+  {let g=null;const sg=cfg.seg||300,memo=new Map();def.sol=(x,z)=>{if(!g){let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;S.forEach(s=>{x0=Math.min(x0,s.x);x1=Math.max(x1,s.x);z0=Math.min(z0,s.z);z1=Math.max(z1,s.z)});const z=Math.max(x1-x0,z1-z0)+1800;g={x:(x0+x1)/2-z/2,z:(z0+z1)/2-z/2,d:z/sg}}
+    const u=(x-g.x)/g.d,v=(z-g.z)/g.d,i=Math.floor(u),j=Math.floor(v),a=u-i,b=v-j,h=(i,j)=>{const k=i*4096+j;let y=memo.get(k);if(y===undefined)memo.set(k,y=H(g.x+i*g.d,g.z+j*g.d));return y};
+    return a+b<1?h(i,j)+(h(i+1,j)-h(i,j))*a+(h(i,j+1)-h(i,j))*b:h(i+1,j+1)+(h(i,j+1)-h(i+1,j+1))*(1-a)+(h(i+1,j)-h(i+1,j+1))*(1-b)}}
   def.R={S,at,side,H};return def}

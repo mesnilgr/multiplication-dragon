@@ -33,7 +33,7 @@ export function makeVoyage(cfg){const HW=(cfg.w||70)/2;const C=cfg.ctrl;let ct=n
     else if(r>70+n*40&&b!=='desert')c.setHSL(.08,.12,.4+n*.14);
     else c.setHSL(q[0]+(n-.5)*.03,q[1],q[2]+(n-.5)*.14)};
   const tick=cfg.tick;
-  const def=makeRiver({w:70,...cfg,dry:true,H,col:cfg.col||col,ctrl:C.map(c=>[c[0],c[1],HW*2,c[2]]),finY:C[C.length-1][2]+17,archY:C[C.length-1][2],
+  const def=makeRiver({w:70,...cfg,dry:true,H,col:cfg.col||col,ctrl:C.map(c=>[c[0],c[1],HW*2,c[2]]),finY:C[C.length-1][2]+(cfg.monture?5:17),archY:C[C.length-1][2],
     /* temps qu'il fait : neige, sable, pluie, autour du joueur */
     tick(t,dt,live){if(live.player&&live.state!=='menu'&&V){const p=live.player.mesh.position,u=V.near(p.x,p.z)[0]/(V.S.length-1);let best=0,kind=null;
         for(const z of cfg.zones||[]){const k=inZone(u,z[0],z[1],.025);if(k>best){best=k;kind=z[2]}}
@@ -41,7 +41,7 @@ export function makeVoyage(cfg){const HW=(cfg.w||70)/2;const C=cfg.ctrl;let ct=n
         if(cfg.ciel){let i=0;const C=cfg.ciel;while(i<C.length-2&&u>C[i+1][0])i++;const k=Math.round(sm((u-C[i][0])/(C[i+1][0]-C[i][0]))*24)/24;if(this._ck!==i+k||live.state!==this._cs){this._ck=i+k;this._cs=live.state;const A=C[i][1],B=C[i+1][1],o={};for(const q in A)o[q]=mix1(A[q],B[q],k);live.mood(o,1)}}
         else{if(kind&&kind!==this._zk){this._zk=kind}live.mood(this._zk?MOODS[this._zk]:null,best);if(best>.05)weather(kind,best,live,p,V,dt)}}
       if(tick)tick.call(this,t,dt,live)}});
-  def.voyage=true;def.partner=cfg.partner;def.speed=cfg.speed||1;return def}
+  def.voyage=true;def.partner=cfg.partner;def.speed=cfg.speed||1;def.monture=cfg.monture;return def}
 /* ambiances : mélangées avec celle du voyage */
 const MOODS={
   haut:{zen:[.02,.05,.24],hor:[.62,.82,1],low:[.8,.88,.98],fog:0xc8dcf4,fogN:320,fogF:1250,sunI:2.6,sunCol:0xffffff,hemi:0xe8f2ff},

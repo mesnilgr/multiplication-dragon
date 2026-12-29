@@ -3,7 +3,7 @@ import{makeVoyage,LAND as L,SEA as S}from'./voyage.js';
 import{outils,trajet,bosse}from'./lignes.js';
 const C=[[0,3500,5,-72,S],[50,3100,5,-70,S],[-50,2700,7,L,L],[50,2300,8,L,L],[-50,1900,9,L,L],[50,1500,10,L,L],[-40,1100,12,L,L],[50,700,14,L,L],[-50,300,20,L,L],[60,-100,64,L,L],[-60,-500,120,L,L],[60,-900,176,L,L],[-40,-1300,194,L,L],[50,-1700,196,L,L],[-50,-2100,198,L,L],[40,-2500,200,L,L],[-30,-2900,200,L,L],[0,-3300,200,L,L]];
 const{P,T}=trajet(C);
-export default makeVoyage({speed:.75,seed:1911,ctrl:C,w:70,valley:100,
+export default makeVoyage({speed:.75,monture:'traineau',seed:1911,ctrl:C,w:70,valley:100,
   atmos:{zen:[.24,.52,.92],hor:[.98,.95,.94],low:[.78,.88,.96],fog:0xe4eef6,sun:[.4,.42,-.5],sunCol:0xfff2dc,hemi:0xf0f6ff,hemiG:0xb8c8da,fogN:220,fogF:1160},
   hill:u=>u<T(8)?5:u<T(11)?14:7,mount:u=>350*bosse(u,T(8.4),T(10.9),.05),snow:u=>-60,biome:u=>'white',
   zones:[[T(1.9),T(3.2),'night'],[T(6),T(7),'snow'],[T(13),T(14),'snow'],[T(16.3),1,'dusk']],
@@ -11,7 +11,7 @@ export default makeVoyage({speed:.75,seed:1911,ctrl:C,w:70,valley:100,
   places:[[P(0,0,-140),'La baie des Baleines','Le navire Fram s’arrête au bord de la glace.'],[P(2,0,-40),'Framheim','L’hiver, il fait nuit tout le temps. L’équipe prépare les traîneaux au chaud.'],[P(4),'Le grand départ','Cinq hommes, quatre traîneaux et cinquante-deux chiens !'],[P(5,0,-160),'Les drapeaux','Une ligne de drapeaux aide à retrouver les provisions.'],[P(9,0,60),'Le glacier Axel Heiberg','Il faut grimper entre les montagnes, sur la glace.'],[P(12,0,60),'Le plateau','Tout est blanc, tout est plat, et il fait très froid.'],[P(16,0,60),'Tout près du pôle','Les vêtements chauds sont copiés sur ceux des Inuits.']],
   finishSay:'Bravo ! Le quatorze décembre dix-neuf cent onze, Amundsen arrive au pôle Sud, et toi aussi !',
   partner:{ic:'🐕',txt:n=>`${Math.min(13,2+n)} chiens`,fin:n=>`${Math.min(13,2+n)} chiens ont tiré ton traîneau`},
-  async decor(R){const X=outils(R,C),{K,T,Q,P,B,S,Cy,Co,G,rnd,at,side,tO}=X;X.traineau();X.aurore(tO(1.8),tO(3.4));
+  async decor(R){const X=outils(R,C),{K,T,Q,P,B,S,Cy,Co,G,rnd,at,side,tO}=X;X.aurore(tO(1.8),tO(3.4));
     /* baie des Baleines : icebergs, navire Fram, manchots et phoques */
     X.icebergs(90,.0,tO(1.9),110,420);X.baleines(.012,tO(1.6),7,130);
     {const f=[X.hull(24,8,4.6,0x2a2f3c),P(B(5,.4,19),0xc89a5c,[0,4,0]),P(B(4.6,2.4,5),0xf2ead8,[0,5.2,-7]),P(Cy(.8,.8,4,10),0xd8a020,[0,7,-2.6]),P(B(8.2,.5,22),0xf2ead8,[0,3.2,0],0,[.95,1,.9])];for(const[z,h]of[[7,17],[-1,20],[-8.4,14]]){f.push(P(Cy(.16,.26,h,6),0x7a5230,[0,4+h/2,z]));for(let k=0;k<2;k++)f.push(P(B(7-k*2,h*.3,.2),0xfff6e4,[0,4+h*(.42+k*.33),z+.5]),P(B(7.6-k*2,.22,.22),0x7a5230,[0,4+h*(.58+k*.33),z+.4]))}f.push(...X.norvege(0,8.5,-12.6,1.6));X.mv(f,1,(i,t)=>{const s=at(.034),o=112;return[s.x-s.dz*o,.2+Math.sin(t)*.3,s.z+s.dx*o,Math.atan2(s.dx,s.dz)+.35,0,Math.sin(t*.8)*.03,2.6]})}
@@ -24,7 +24,7 @@ export default makeVoyage({speed:.75,seed:1911,ctrl:C,w:70,valley:100,
       const V=T.Vector3;R.mov.push({update(t,live){if(live&&live.player&&Math.random()<.3&&Math.hypot(live.player.mesh.position.x-x,live.player.mesh.position.z-z)<500)live.emit(new V(x+7,y+21,z),new V(1,6,0),2,4,0xd8dce8,1)}});
       X.seme(X.tent(0xf2e2c0,0xc8a060),16,tO(1.8),tO(2.9),20,80,{s:[1.5,1.9]});X.seme(X.dog(),46,tO(1.8),tO(3),12,60,{s:[1.6,1.8]});X.seme(X.dog(0x8a5f3c,0xf2e2c8),40,tO(1.8),tO(3),12,60,{s:[1.6,1.8]});X.seme(X.explorateur(),14,tO(1.9),tO(2.8),14,40,{s:[2,2.1]});const L=[];for(let i=0;i<9;i++)L.push(side(tO(1.9)+i*.007,i%2?1:-1,26+(i%3)*6));X.feux(L)}
     /* les trois autres traîneaux */
-    const at2=X.attelage();X.march(at2,3,tO(3.2),tO(8),{off:-26,gap:70,speed:7,scale:1.5});X.march(at2,3,tO(11.4),tO(16),{off:-26,gap:70,speed:7,scale:1.5});
+    const at2=X.attelage();X.march(at2,3,tO(3.2),tO(8),{off:-30,gap:70,speed:7,scale:1.5});X.march(at2,3,tO(11.4),tO(16),{off:-30,gap:70,speed:7,scale:1.5});
     /* dépôts : tours de neige et ligne de drapeaux */
     for(const u of[4.6,5.4,6.4,7.4,12.5,14.6]){const[x,z]=side(tO(u),-1,38),y=G(x,z);for(let i=0;i<5;i++)Q.push(P(B(8-i*1.3,3,8-i*1.3),i%2?0xf6fbff:0xcfe2f2,[x,y+1.4+i*3,z],[0,i*.14,0]));Q.push(K.cyl(.2,.2,10,6,0x7a5230,x,y+14,z),K.box(.2,3.4,5,0x20242e,x,y+20,z+2.6),K.box(5,3,4,0x9a6a3c,x+8,y-.5,z),K.box(4,2.4,4,0xb0804a,x+8,y+2.4,z+.4))}
     {const L=[];for(const u of[4.6,5.4,6.4,7.4])for(let i=-10;i<=10;i++)if(Math.abs(i)>1){const q=side(tO(u)+.004,i<0?-1:1,Math.abs(i)*13);L.push([q[0],q[1],0,1.6])}X.scatter([P(Cy(.09,.09,5,5),0x7a5230,[0,2.5,0]),P(B(.08,1.2,1.8),0xe8432e,[0,4.3,.9])],L)}

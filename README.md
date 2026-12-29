@@ -45,6 +45,9 @@ Dans le menu, les mondes sont rangés en familles (`fam` dans `CIRCUITS`) : vill
 ## Le dragon qui grandit
 Chaque dragon garde les étoiles gagnées avec lui (`GROW`, clé `grow`). Il change d'allure à 6, 15 et 30 étoiles (`PALIERS`, `parures`). Il ne perd jamais rien, et la taille ne change pas la vitesse.
 
+## Les montures
+Dans certains voyages, le dragon ne vole pas : il monte un éléphant (Hannibal) ou conduit un traîneau à chiens (Amundsen), au ras du sol. Il suffit d'écrire `monture:'elephant'` ou `monture:'traineau'` dans le fichier du voyage ; les modèles sont dans `circuits/montures.js`. Dans le menu, chaque famille montre les mondes gagnés et le prochain à débloquer ; les suivants restent une surprise.
+
 ## Ajouter un circuit
 
 Créer `circuits/mon-circuit.js` qui exporte `{laps, cp, tight, build(W, ctx), tick(t)}` (voir `circuits/paris.js`, ou `circuits/kit.js` pour les outils partagés), puis l'ajouter à la liste `CIRCUITS` dans `index.html`.

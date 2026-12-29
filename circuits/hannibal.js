@@ -8,7 +8,7 @@ const TC=(()=>{const d=[0];for(let i=1;i<C.length;i++)d.push(d[i-1]+Math.hypot(C
 const t=i=>TC[i],bump=(u,a,b,c)=>{const k=u<b?(u-a)/(b-a):(c-u)/(c-b);const q=Math.max(0,Math.min(1,k));return q*q*(3-2*q)};
 const P=(i,dx=0,dz=0)=>[C[i][0]+dx,C[i][1]+dz];
 export const RHONE=t(7);
-export default makeVoyage({seed:218,ctrl:C,w:64,valley:150,speed:.7,cross:[[RHONE,150]],
+export default makeVoyage({seed:218,ctrl:C,w:64,valley:150,speed:.7,monture:'elephant',cross:[[RHONE,150]],
   atmos:{zen:[.24,.5,.9],hor:[1,.9,.78],low:[.7,.78,.8],fog:0xe2e4e0,sun:[.5,.6,.35],sunCol:0xfff0d2,hemi:0xf2f0ff,hemiG:0x7d8a5a,fogN:200,fogF:1050},
   hill:u=>14,mount:u=>90*bump(u,t(2),t(4),t(6))+300*bump(u,t(8),t(12.5|0),t(16)),
   snow:u=>u<t(8)?120:96,
@@ -28,17 +28,17 @@ export default makeVoyage({seed:218,ctrl:C,w:64,valley:150,speed:.7,cross:[[RHON
       const L2=[];for(let i=0;i<9;i++){const s=at(.004+i*.007);L2.push([s.x-s.dz*(150+(i%3)*34),s.z+s.dx*(150+(i%3)*34),i*.7,1.6,-.3])}O.scatter(O.trireme(0xf6ead0,0x5b2a86),L2)}
     /* la grande colonne : éléphants et soldats, du départ jusqu'en Italie */
     const ele=O.elephant(),man=O.man();
-    O.march(ele,14,tO(0)+.01,tO(6),{off:0,gap:R.len*(tO(6)-tO(0)-.01)/14,speed:7,scale:1.7});
-    O.march(man,60,tO(0)+.01,tO(6),{off:13,gap:R.len*(tO(6)-tO(0)-.01)/60,speed:7,scale:1.7,bob:.4});
-    O.march(ele,23,tO(8),tO(16),{off:-3,gap:24,speed:6,scale:1.7});O.march(ele,14,tO(9),1,{off:4,gap:R.len*(1-tO(9))/14,speed:6,scale:1.7});
-    O.march(man,90,tO(8),1,{off:-14,gap:R.len*(1-tO(8))/90,speed:6,scale:1.7,bob:.4});
+    O.march(ele,14,tO(0)+.01,tO(6),{off:-30,gap:R.len*(tO(6)-tO(0)-.01)/14,speed:7,scale:1.7});
+    O.march(man,60,tO(0)+.01,tO(6),{off:30,gap:R.len*(tO(6)-tO(0)-.01)/60,speed:7,scale:1.7,bob:.4});
+    O.march(ele,23,tO(8),tO(16),{off:30,gap:24,speed:6,scale:1.7});O.march(ele,14,tO(9),1,{off:31,gap:R.len*(1-tO(9))/14,speed:6,scale:1.7});
+    O.march(man,90,tO(8),1,{off:-29,gap:R.len*(1-tO(8))/90,speed:6,scale:1.7,bob:.4});
     await ctx.step(.6);
     /* bords de mer, oliviers, pins, sapins */
     R.bank(0,tO(3),180,'tree',[0x8a9a5a,0x6f8a48,0x9aa868],[6,190]);R.bank(tO(2),tO(9),260,'tree',[0x4f8a3c,0x6aa04a],[8,220]);R.bank(tO(3),tO(5),130,'fir',null,[8,130]);R.bank(tO(8),tO(11),300,'fir',null,[8,200]);R.bank(tO(14),1,240,'tree',[0x5aa448,0x7dbb52,0x4f9240],[8,240]);R.bank(tO(14)-.02,tO(15),160,'fir',null,[8,160]);
     R.town(tO(6)-.02,-1,{n:26,spread:130,style:'mud'});R.town(tO(8)+.01,1,{n:22,spread:120,style:'mud'});R.town(tO(16),1,{n:46,spread:200,style:'euro'});R.town(tO(17)-.005,-1,{n:40,spread:190,style:'euro'});
     /* le Rhône : éléphants sur des radeaux couverts de terre et d'herbe */
     {const s=at(RHONE),raft=[];for(let i=0;i<7;i++)raft.push(K.part(new T.CylinderGeometry(.9,.9,13,8),0x8a5a30,[-5.4+i*1.8,0,0],[Math.PI/2,0,0]));raft.push(K.part(new T.BoxGeometry(12,.7,12.4),0x7a5230,[0,.9,0]),K.part(new T.BoxGeometry(11.4,.4,11.8),0x6fae4a,[0,1.4,0]));for(const g of ele){const h=g.clone();h.translate(0,.95,0);h.scale(1.7,1.7,1.7);raft.push(h)}for(const[x,z]of[[-4.6,-4.6],[4.6,-4.6],[4.4,4.6]]){for(const g of man){const h=g.clone();h.scale(1.5,1.5,1.5);h.translate(x,1.5,z);raft.push(h)}}
-      const n=8,W=170;R.mov.push(K.movers(raft,n,(i,tt)=>{const u=((tt*.022+i/n)%1),k=u*W-W/2,lat=((i*47)%5-2)*24;return[s.x+s.dx*k-s.dz*lat,.4+Math.sin(tt*1.4+i)*.25,s.z+s.dz*k+s.dx*lat,Math.atan2(s.dx,s.dz),Math.sin(tt+i)*.03,Math.sin(tt*1.2+i*2)*.04,1]}))}
+      const n=8,W=170;R.mov.push(K.movers(raft,n,(i,tt)=>{const u=((tt*.022+i/n)%1),k=u*W-W/2,lat=(((i*47)%4)-1.5)*36;return[s.x+s.dx*k-s.dz*lat,.4+Math.sin(tt*1.4+i)*.25,s.z+s.dz*k+s.dx*lat,Math.atan2(s.dx,s.dz),Math.sin(tt+i)*.03,Math.sin(tt*1.2+i*2)*.04,1]}))}
     /* rochers et cairn du col, feux de camp */
     {const L3=[];for(let i=0;i<120;i++){const u=tO(9)+(tO(15)-tO(9))*K.rnd(),sd=K.rnd()<.5?-1:1,[x,z]=side(u,sd,2+K.rnd()*60);L3.push([x,z,K.rnd()*6,1+K.rnd()*3.2])}const g=new T.DodecahedronGeometry(1.2,0);O.scatter([K.part(g,0x9a98a0,[0,.5,0],0,[1.2,.9,1]),K.part(new T.DodecahedronGeometry(1,0),0xf4f8ff,[0,1.05,0],0,[1.1,.5,.95])],L3,new T.MeshLambertMaterial({vertexColors:true,flatShading:true}))}
     {const u=tO(13),s=at(u);for(const sd of[-1,1]){const[x,z]=side(u,sd,6),y=G(x,z);for(let k=0;k<6;k++)Q.push(K.part(new T.DodecahedronGeometry(5.4-k*.7,0),[0x8a8890,0xa09ea6][k%2],[x,y+2+k*5.2,z],[k,k*2,0]));Q.push(K.box(.5,16,.5,0x6a4a2a,x,y+32,z),K.part(new T.BoxGeometry(.3,5,9),0x5b2a86,[x,y+44,z+4.6]))}}
