@@ -10,6 +10,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Course des Dragons</title>
+<meta name="claude:search" content="Jeu de course de dragons en 3D pour apprendre le calcul mental, de la grande section au CM2. L’enfant vole dans des anneaux, répond au clavier ou en traversant la porte qui porte le bon résultat, et gagne des turbos. Villes, grands fleuves et grands voyages historiques à débloquer avec des étoiles.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Fredoka:wght@500;600;700&display=swap">
@@ -151,10 +152,15 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
 #dinfo .bar s{color:#dcd3ee;text-decoration:none}
 #modes{flex:1;display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}.md{padding:6px 6px;border-radius:14px;background:#f3edff;font:600 16px Fredoka,sans-serif;box-shadow:0 3px 0 #d3c3e8}.md.sel{background:#fff0a8;box-shadow:0 3px 0 #e8c64a;outline:3px solid var(--ink)}
 #aniB{display:none;margin-top:4px;font:700 16px Fredoka,sans-serif;color:#4a2f6e;background:rgba(255,255,255,.85);padding:3px 12px;border-radius:14px;max-width:420px}
+#flash{position:fixed;inset:0;background:#eef4ff;opacity:0;pointer-events:none;z-index:3}
+#gq{position:fixed;left:50%;top:max(14px,env(safe-area-inset-top));transform:translateX(-50%);z-index:6;background:var(--paper);border-radius:28px;padding:6px 30px 10px;box-shadow:0 7px 0 #e3d3b0,0 16px 34px rgba(40,20,80,.35);text-align:center;pointer-events:none;animation:gin .35s cubic-bezier(.2,1.4,.4,1);max-width:62vw}
+@keyframes gin{from{transform:translate(-50%,-130%)}}
+#gq b{display:block;font:700 clamp(38px,6vw,62px)/1.12 Andika,Fredoka,sans-serif;white-space:nowrap}#gq b.long{font-size:clamp(28px,4.4vw,44px)}#gq b i{font-style:normal;color:var(--pink)}#gq b i.ok{color:#22a447}
+#gq small{display:block;font:600 clamp(16px,2vw,20px) Fredoka,sans-serif;color:var(--plum)}
 #geo{position:fixed;left:50%;top:160px;white-space:nowrap;transform:translate(-50%,-30px);opacity:0;transition:all .35s;display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.94);padding:8px 20px 8px 12px;border-radius:22px;box-shadow:0 6px 0 rgba(43,35,80,.25);font:700 30px Fredoka,sans-serif;color:var(--ink);pointer-events:none;z-index:6;max-width:80vw}
 #geo.on{opacity:1;transform:translate(-50%,0)}#geo .fl{font-size:58px;line-height:1}#geo small{display:block;font:600 16px Andika,sans-serif;color:#6a5a90;max-width:520px}
 #chaseBar{display:none;margin-top:4px;font:700 20px Fredoka,sans-serif;color:#fff;background:rgba(60,30,90,.6);padding:3px 12px;border-radius:14px}#chaseBar.near{background:#e0344f;animation:ipulse .5s infinite}
-#circs,#rivers{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.cc span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}.cc b{font-size:22px}.cc{min-width:0}#rivers{grid-template-columns:repeat(3,1fr)}.cc small.sub{display:none}
+#circs,#rivers,#voyages{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.cc span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}.cc b{font-size:22px}.cc{min-width:0}#rivers{grid-template-columns:repeat(3,1fr)}#voyages{grid-template-columns:1.28fr .92fr .96fr 1.1fr;gap:5px}#voyages .cc{padding:4px 5px;gap:4px}#voyages .cc b{font-size:19px}.cc small.sub{display:none}
 .cc{display:flex;align-items:center;gap:8px;padding:5px 9px;border-radius:16px;background:#f3edff;font:600 17px Fredoka,sans-serif;box-shadow:0 3px 0 #d3c3e8;text-align:left}
 .cc{padding:4px 7px;gap:6px;font-size:15px;line-height:1.1}.cc b{font-size:24px}.cc small{display:block;font:600 11px Andika,sans-serif;color:#7a6aa0}
 .cc.lock{opacity:.8}.cc.lock b{filter:grayscale(1)}
@@ -278,11 +284,14 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
     <div class="row"><span class="lbl">Mode</span><div class="row" id="modes"><button class="md" data-m="race">🏁 Course</button><button class="md" data-m="chase">🐉 Poursuite</button><button class="md" data-m="transfo">🦋 Animaux</button></div></div>
     <div class="row"><span class="lbl">Circuit</span><div class="row" id="circs"></div></div>
     <div class="row"><span class="lbl">Fleuves</span><div class="row" id="rivers"></div></div>
+    <div class="row"><span class="lbl">Voyages</span><div class="row" id="voyages"></div></div>
     <div class="row"><span class="lbl">En ce moment</span><span id="lvl"></span></div>
   </div>
   <div id="note"></div>
   <button id="play">C'est parti !</button>
 </div>
+<div id="flash"></div>
+<div id="gq" class="hide"><b></b><small></small></div>
 <div id="pause" class="ov hide"><div class="rcard"><div class="ricon">⏸</div><h2>Pause</h2><div class="rbtns"><button class="btn main" id="resume">Continuer</button><button class="btn" id="quit">Menu</button></div></div></div>
 <div id="end" class="ov hide"><div class="rcard"><div class="rays"></div><div class="ricon" id="eIcon">🏆</div><h2 id="eTitle">Bravo !</h2>
   <div class="rank" id="eRank"></div><div class="estars" id="eStars"></div><div class="stats" id="eStats"></div><div class="newc" id="eNew"></div><div class="rev" id="eRev"></div>
@@ -649,7 +658,9 @@ const CIRCUITS=[
   {id:'caire',name:'Le Caire',short:'Caire',emoji:'🐪',sub:'Pyramides, Sphinx…',star:100,laps:2,src:'circuits/caire.js'},
   {id:'rhin',name:'Le Rhin',short:'Rhin',emoji:'🏰',sub:'Des Alpes à la mer du Nord',star:20,river:true,src:'circuits/rhin.js'},
   {id:'danube',name:'Le Danube',short:'Danube',emoji:'🎻',sub:'De la Forêt-Noire à la mer Noire',star:45,river:true,src:'circuits/danube.js'},
-  {id:'nil',name:'Le Nil',short:'Nil',emoji:'🐊',sub:'Du lac Victoria à la Méditerranée',star:75,river:true,src:'circuits/nil.js'}];
+  {id:'nil',name:'Le Nil',short:'Nil',emoji:'🐊',sub:'Du lac Victoria à la Méditerranée',star:75,river:true,src:'circuits/nil.js'},
+  /*VOYAGES*/
+  {id:'hannibal',name:'Hannibal',short:'Hannibal',emoji:'🐘',sub:'Les éléphants dans les Alpes',star:25,voyage:true,src:'circuits/hannibal.js'}];
 let CIRCUIT=null;
 const CTX={THREE,get W(){return world},get L(){return L},SP,F,frame,worldAt,distToTrack,distToTrack2D,nearestS,part,merge,makeBB,BBcloud,BBglow,cloudTex,islandGeo,fbm,hx,dummy,oceanMat,trackGlows,scene,renderer,
   step:p=>new Promise(r=>{loadProg(p);requestAnimationFrame(()=>setTimeout(r,0))})};
@@ -657,12 +668,16 @@ const CTX={THREE,get W(){return world},get L(){return L},SP,F,frame,worldAt,dist
 const ATM0={zen:[.22,.5,.93],hor:[1,.87,.86],low:[.62,.8,.95],fog:FOG,sun:[-.45,.42,-.78],sunCol:0xfff0d8,sunI:2.6,hemi:0xd9ecff,hemiG:0x7d8f6a,fogN:FOGN,fogF:FOGF};
 function setAtmos(a){a=Object.assign({},ATM0,a||{});for(const k of['zen','hor','low'])skyMat.uniforms[k].value.set(...a[k]);SUN.set(...a.sun).normalize();sunL.position.copy(SUN);sunL.color.setHex(a.sunCol);sunL.intensity=a.sunI;
   hemiL.color.setHex(a.hemi);hemiL.groundColor.setHex(a.hemiG);scene.fog.color.setHex(a.fog);scene.fog.near=a.fogN;scene.fog.far=a.fogF;const fc=hx(a.fog);scene.traverse(o=>{const u=o.material&&o.material.uniforms;if(u&&u.fogC){u.fogC.value.set(...fc);if(u.fN)u.fN.value=a.fogN;if(u.fF)u.fF.value=a.fogF}});oceanMat.uniforms.fogC.value.set(...fc)}
+/* mélange l'ambiance du circuit avec une autre (neige, tempête, sable) : k de 0 à 1 */
+let moodK=0,moodA=null;
+function mood(a,k){if(!a)k=0;k=Math.round(k*25)/25;if(k===moodK&&(a===moodA||!k))return;moodK=k;moodA=a;const base=Object.assign({},ATM0,(CIRCUIT&&(CIRCUIT.mod||CIRCUIT).atmos)||{});if(!k){setAtmos(base);return}
+  const o={...base};for(const q in a){const A=base[q],B=a[q];if(Array.isArray(B))o[q]=B.map((v,i)=>lerp(A[i],v,k));else if(B>4096||A>4096){const x=hx(A),y=hx(B);o[q]=x.reduce((n,v,i)=>n*256+Math.round(lerp(v,y[i],k)*255),0)}else o[q]=lerp(A,B,k)}setAtmos(o)}
 function loadProg(p){const b=document.getElementById('lbar');if(b)b.style.width=Math.round(p*100)+'%'}
 async function loadCircuit(id){const c=CIRCUITS.find(x=>x.id===id)||CIRCUITS[0];if(CIRCUIT===c)return c;
   if(c.src&&!c.mod){loadProg(.1);c.mod=(await import('./'+c.src)).default}
   loadProg(.35);await CTX.step(.35);
   clearWorld();const def=c.mod||c;setTrack(def.cp||c.cp,def.tight,def.finIdx);LAPS=FIN_S?1:(def.laps||c.laps||3);GEO.init(def);ocean.visible=!!(def.ocean??c.ocean);ocean.position.y=def.oceanY??-95;setAtmos(def.atmos||null);
-  await (def.build||c.build)(CTX.W===world?world:world,CTX);setAtmos(def.atmos||null);c.tick=def.tick?def.tick.bind(def):null;CIRCUIT=c;loadProg(1);return c}
+  ocean.position.x=ocean.position.z=0;moodK=0;moodA=null;await (def.build||c.build)(CTX.W===world?world:world,CTX);setAtmos(def.atmos||null);c.tick=def.tick?def.tick.bind(def):null;CIRCUIT=c;loadProg(1);return c}
 {const c=CIRCUITS[0];setTrack(c.cp);LAPS=c.laps;buildIles(world);CIRCUIT=c}
 
 
@@ -861,7 +876,7 @@ function makePortal(){if(portal){scene.remove(portal);portal=null}if(SET.mode!==
 const keys={};addEventListener('keydown',e=>{keys[e.key]=1});addEventListener('keyup',e=>{keys[e.key]=0});
 const stick={id:null,ox:0,oy:0,x:0,y:0,used:false};
 const stEl=$('stick'),knob=$('knob');
-canvas.addEventListener('pointerdown',e=>{ac();if(stick.id!==null)return;stick.id=e.pointerId;stick.ox=e.clientX;stick.oy=e.clientY;stick.x=stick.y=0;stick.used=true;if(state==='race'||state==='count'){stEl.classList.remove('hide');stEl.style.left=e.clientX+'px';stEl.style.top=e.clientY+'px';knob.style.transform=''}try{canvas.setPointerCapture(e.pointerId)}catch(_){}});
+canvas.addEventListener('pointerdown',e=>{ac();if(stick.id!==null)return;stick.id=e.pointerId;stick.ox=e.clientX;stick.oy=e.clientY;stick.x=stick.y=0;stick.used=true;if(state==='race'||state==='count'||(state==='quiz'&&Q&&Q.gate)){stEl.classList.remove('hide');stEl.style.left=e.clientX+'px';stEl.style.top=e.clientY+'px';knob.style.transform=''}try{canvas.setPointerCapture(e.pointerId)}catch(_){}});
 canvas.addEventListener('pointermove',e=>{if(e.pointerId!==stick.id)return;let dx=e.clientX-stick.ox,dy=e.clientY-stick.oy;const RR=Math.max(55,Math.min(80,innerHeight*.1)),len=Math.hypot(dx,dy);if(len>RR){stick.ox+=dx*(1-RR/len);stick.oy+=dy*(1-RR/len);dx=e.clientX-stick.ox;dy=e.clientY-stick.oy;stEl.style.left=stick.ox+'px';stEl.style.top=stick.oy+'px'}stick.x=dx/RR;stick.y=-dy/RR;knob.style.transform=`translate(${dx*.6}px,${dy*.6}px)`});
 const endStick=e=>{if(e.pointerId!==stick.id)return;stick.id=null;stick.x=stick.y=0;stEl.classList.add('hide')};
 canvas.addEventListener('pointerup',endStick);canvas.addEventListener('pointercancel',endStick);
@@ -951,7 +966,7 @@ function sayEq(){const t=Q.txt,a=fm(Q.ans),s=Q.f.s||'';
   if(!t.includes('='))return `${Q.f.say.replace(' ?','')}, ${a}`;
   return t.replace('?',a).replace(/ \+ /g,' plusse ').replace(/ − | - /g,' moins ').replace(/ × /g,' fois ').replace(/ ÷ /g,' divisé par ').replace(/\//g,' sur ').replace(/ = /g,' égal ').replace(/=/g,' égal ')}
 let lastQuizT=0;const QUIZ_MAX=15;window.__qlog=[];
-function startQuiz(){window.__qlog.push(Math.round(raceT));const f=pickFact();let txt=f.txt,say=f.say;
+function startQuiz(){window.__qlog.push(Math.round(raceT));const gf=gateTurn();if(gf){startGate(gf);return}const f=pickFact();let txt=f.txt,say=f.say;
   if(f.mul&&f.mul[0]!==f.mul[1]&&R()<.35){txt=`${f.mul[1]} × ${f.mul[0]} = ?`;say=`${f.mul[1]} fois ${f.mul[0]} ?`}
   Q={f,txt,ans:f.ans,t0:performance.now(),tries:0,done:false,shown:false,taps:[]};state='quiz';autoTries=0;
   const qq=$('qq');qq.innerHTML=txt.replace('?','<span id="qr">?</span>');qq.classList.toggle('long',txt.length>13);
@@ -986,12 +1001,14 @@ function tapSpam(){if(!Q||Q.done)return true;const now=performance.now();Q.taps=
 function dizzy(){dizzyUntil=performance.now()+2000;if(player)player.dizzyUntil=dizzyUntil;Q&&(Q.taps=[]);const o=$('qopts');o.classList.add('dizzy');$('qmsg').textContent='😵‍💫 Oh là là, ton dragon a le tournis ! Écoute bien…';SFX.bad();speak('Oh là là ! Ton dragon a le tournis !');
   [...o.children].forEach(b=>b.disabled=true);setTimeout(()=>{o.classList.remove('dizzy');if(Q&&!Q.done&&!Q.busy){[...o.children].forEach(b=>{if(!b.classList.contains('stone'))b.disabled=false});$('qmsg').textContent=''}},2000)}
 $('quiz').addEventListener('pointerdown',e=>{if(!e.target.closest('.opt')&&!e.target.closest('#qpad'))tapSpam()});
+/* récompense d'une bonne réponse (clavier, choix ou porte) : œuf, suivi, série, turbo */
+function gain(first,near){if(first){const was=eggReady();eggHeat(1);if(!was&&eggReady())setTimeout(()=>{toast('🥚 Crac ! Ton œuf va éclore à l’arrivée !');speak('Ton œuf va éclore à l’arrivée !')},900)}record(Q.f,first,Q.tFirst);stats.push({s:Q.f.s,sec:Q.tFirst,ok:first,miss:Q.miss,via:Q.stage});
+    let tier;if(first){qStreak++;tier=TIERS[qStreak>=3?0:qStreak===2?1:2];const qs=qStreak;if(qs%5===3)setTimeout(()=>giveItem(player,SET.mode==='chase'?(qs%10===3?'eagle':'cloud'):'fire','serie'),900);else if(qs%5===0)setTimeout(()=>giveItem(player,'shield','serie'),900)}else{qStreak=0;tier=near?TIERS[2]:TIER_SMALL}return tier}
 function answer(v,btn){if(!Q||Q.done||Q.busy)return;v=r3(v);const sec=(performance.now()-Q.t0)/1000;if(Q.tFirst==null)Q.tFirst=sec;
   if(!btn&&Q.stage!=='pad')btn=[...$('qopts').children].find(b=>+b.dataset.v===v);
   const before=unlocked().length;
   if(v===Q.ans){Q.done=true;stopListen();btn&&btn.classList.add('yes');const qr=$('qr');qr.textContent=fm(Q.ans);qr.className='ok';[...$('qpad').children].forEach(b=>b.disabled=true);
-    const first=Q.miss===0;if(first){const was=eggReady();eggHeat(1);if(!was&&eggReady())setTimeout(()=>{toast('🥚 Crac ! Ton œuf va éclore à l’arrivée !');speak('Ton œuf va éclore à l’arrivée !')},900)}record(Q.f,first,Q.tFirst);stats.push({s:Q.f.s,sec:Q.tFirst,ok:first,miss:Q.miss,via:Q.stage});
-    let tier;if(first){qStreak++;tier=TIERS[qStreak>=3?0:qStreak===2?1:2];const qs=qStreak;if(qs%5===3)setTimeout(()=>giveItem(player,SET.mode==='chase'?(qs%10===3?'eagle':'cloud'):'fire','serie'),900);else if(qs%5===0)setTimeout(()=>giveItem(player,'shield','serie'),900)}else{qStreak=0;tier=Q.stage==='pad'||Q.stage==='mc4'?TIERS[2]:TIER_SMALL}
+    const first=Q.miss===0;const tier=gain(first,Q.stage==='pad'||Q.stage==='mc4');
     SFX.good();const eq=sayEq();speak(first&&qStreak>=3?`${eq} ! Super série !`:first?`${eq} !`:`${eq} ! Bravo !`);setTimeout(()=>endQuiz(tier),1700)}
   else{Q.miss++;Q.used.add(v);SFX.bad();if(player)player.coughUntil=performance.now()+1100;setTimeout(()=>SFX.cough&&SFX.cough(),120);Q.busy=true;
     if(Q.stage==='pad'){$('qpad').classList.add('no');const qr=$('qr');qr.className='typing';qr.style.textDecoration='line-through'}
@@ -1005,7 +1022,53 @@ function answer(v,btn){if(!Q||Q.done||Q.busy)return;v=r3(v);const sec=(performan
     else{const next=Q.miss===3?4:2;$('qmsg').textContent=Q.miss===3?'Presque ! Respire… et choisis la bonne réponse 👇':'Encore un essai : plus que deux choix !';
       speak(Q.miss===3?'Choisis parmi ces réponses.':'Plus que deux choix !');
       const q0=Q;setTimeout(()=>{if(Q!==q0||Q.done)return;const qr=$('qr');qr.style.textDecoration='';Q.stage=next===4?'mc4':'mc2';Q.busy=false;$('qpad').className='hide';setQr();showChoices(next)},2600)}}
-  const after=unlocked();if(after.length>before){const c=after[after.length-1];newConcepts.push(c.name);setTimeout(()=>{toast(`🎉 Nouveau : ${c.name} !`);SFX.unlock();speak(`Bravo ! Nouvelle étape : ${c.name} !`)},1400)}}
+  conceptCheck(before)}
+function conceptCheck(before){const after=unlocked();if(after.length>before){const c=after[after.length-1];newConcepts.push(c.name);setTimeout(()=>{toast(`🎉 Nouveau : ${c.name} !`);SFX.unlock();speak(`Bravo ! Nouvelle étape : ${c.name} !`)},1400)}}
+/* ---------- Portes-réponses : trois portes, on vole dans la bonne ---------- */
+let ANSM=store.get('ansm','mix'),GT=null;
+/* en mode « mélange », les portes servent aux calculs déjà vus : un hasard heureux ne valide pas une notion toute neuve */
+function gateTurn(){if(ANSM==='pad')return null;if(ANSM==='gates')return pickFact();const testing=!passed(frontier())&&frontier().lv<CEIL[AGE];if((qCount+1)%(testing?3:2))return null;
+  const now=Date.now(),seen=unlocked().flatMap(c=>c.facts).filter(f=>PROG[f.k]&&!recent.includes(f.k)).sort((a,b)=>PROG[a.k].box-PROG[b.k].box||(PROG[a.k].due-now)-(PROG[b.k].due-now));if(seen.length<4)return null;
+  const f=seen[Math.floor(R()*Math.min(4,seen.length))];qCount++;recent.push(f.k);if(recent.length>3)recent.shift();relearn=relearn.filter(x=>x.k!==f.k);return f}
+const GPOS=[[-8.6,.6],[0,6.2],[8.6,.6]],GHOME=[0,-5];
+function gateLabel(t,stone){const cv=document.createElement('canvas');cv.width=cv.height=192;const x=cv.getContext('2d');x.beginPath();x.arc(96,96,92,0,7);x.fillStyle=stone?'#8d889c':'#fffaf0';x.fill();x.fillStyle=stone?'#5c566e':'#2b2350';x.textAlign='center';x.textBaseline='middle';let z=t.length<3?116:t.length<4?88:t.length<5?68:54;x.font=`700 ${z}px Andika, Fredoka, sans-serif`;x.fillText(t,96,102);const q=new THREE.CanvasTexture(cv);q.colorSpace=THREE.SRGBColorSpace;return q}
+const gTorus=new THREE.TorusGeometry(3.9,.5,10,36),gDisk=new THREE.CircleGeometry(3.3,36),gFill=new THREE.RingGeometry(3.3,3.75,40);
+function clearGate(){$('posBox').style.visibility='';if(!GT)return;scene.remove(GT.g);GT.d.forEach(o=>{o.lm.map.dispose();o.lm.dispose();o.tm.dispose()});GT=null;ringMesh.visible=true;if(boxMesh)boxMesh.visible=true}
+function startGate(f){clearGate();const before=unlocked().length;let txt=f.txt,say=f.say;if(f.mul&&f.mul[0]!==f.mul[1]&&R()<.35){txt=`${f.mul[1]} × ${f.mul[0]} = ?`;say=`${f.mul[1]} fois ${f.mul[0]} ?`}
+  Q={f,txt,ans:f.ans,t0:performance.now(),tries:0,done:false,shown:false,taps:[],stage:'gate',gate:true,miss:0,input:'',tFirst:null,used:new Set(),before};state='quiz';stopListen();$('quiz').classList.add('hide');
+  const s=player.dist+27,g=new THREE.Group(),vals=shuffle([f.ans,...options(f).filter(v=>v!==f.ans).slice(0,2)]);frame(s);const q=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(F.R,F.U,F.T.clone().negate()));
+  GT={g,s,hold:0,at:-1,auto:-1,home:1,passing:false,d:vals.map((v,i)=>{const o=new THREE.Group();worldAt(s,GPOS[i][0],GPOS[i][1],o.position);o.quaternion.copy(q);
+    const tm=new THREE.MeshStandardMaterial({color:[0x9b5de5,0x2cb4e8,0xff7f50][i],emissive:[0x9b5de5,0x2cb4e8,0xff7f50][i],emissiveIntensity:.35,roughness:.35});const lm=new THREE.MeshBasicMaterial({map:gateLabel(fm(v)),transparent:true,fog:false});
+    const fl=new THREE.Mesh(gFill,new THREE.MeshBasicMaterial({color:0x5dff8f,side:THREE.DoubleSide,fog:false}));fl.position.z=.7;fl.visible=false;const dk=new THREE.Mesh(gDisk,lm);dk.position.z=.3;o.add(new THREE.Mesh(gTorus,tm),dk,fl);o.scale.setScalar(.01);g.add(o);return{o,v,tm,lm,dk,fl,x:GPOS[i][0],y:GPOS[i][1],stone:false}})};scene.add(g);
+  const b=$('gq').children[0];b.innerHTML=txt.replace('?','<i>?</i>');b.classList.toggle('long',txt.length>12);$('gq').children[1].textContent='Vole dans la bonne porte ! Prends ton temps.';$('gq').classList.remove('hide');$('posBox').style.visibility='hidden';$('geo').classList.remove('on');$('hint').classList.add('hide');
+  stick.id=null;stick.x=stick.y=0;stEl.classList.add('hide');const q0=Q;SFX.q();speak(say,()=>gateOpen(q0),1.02);setTimeout(()=>gateOpen(q0),3200)}
+function gateOpen(q){if(Q!==q||q.shown)return;q.shown=true;q.t0=performance.now();if(!store.get('gateHint',false)){store.set('gateHint',true);speak('Trois portes ! Vole dans celle qui a la bonne réponse.')}}
+/* pendant la question, la course est arrêtée : seul ton dragon bouge, à gauche, à droite, en haut, en bas */
+function gateTick(dt){if(!GT)return;const p=player;
+  if(GT.passing&&state!=='quiz'){if(p.dist>GT.s+6||state==='menu'||state==='end')clearGate();else GT.d.forEach(o=>{if(o.v!==GT.ok)o.o.scale.multiplyScalar(Math.exp(-dt*7))});return}
+  if(state==='menu'||!Q||!Q.gate){if(state!=='pause')clearGate();return}
+  ringMesh.visible=false;if(boxMesh)boxMesh.visible=false;for(const r of racers)if(!r.isP&&r.dist>p.dist-4&&r.dist<GT.s+30){r.mesh.visible=false;if(r.label)r.label.visible=false}
+  GT.d.forEach((o,i)=>{const t=o.stone?.86:1+Math.sin(simT*2.4+i*2)*.03;o.o.scale.setScalar(lerp(o.o.scale.x,t,Math.min(1,dt*6)));o.dk.visible=Q.shown||o.stone});
+  let i=Q.shown&&!Q.busy&&!Q.done?input():{x:0,y:0};let tx,ty;
+  if(Q.done){const o=GT.d.find(o=>o.v===Q.ans);tx=clamp((o.x-p.x)*5,-20,20);ty=clamp((o.y-p.y)*5,-20,20)}
+  else if(!Q.shown||Q.busy){tx=clamp((GHOME[0]-p.x)*3.2,-16,16);ty=clamp((GHOME[1]-p.y)*3.2,-14,14)}
+  else{if(i.x||i.y)GT.auto=-1;if(GT.auto>=0){const o=GT.d[GT.auto];tx=clamp((o.x-p.x)*3.4,-15,15);ty=clamp((o.y-p.y)*3.4,-13,13)}else{tx=i.x*14;ty=i.y*12;
+      for(const o of GT.d){const d=Math.hypot(o.x-p.x,o.y-p.y);if(!o.stone&&d<4.2){tx+=(o.x-p.x)*2.2;ty+=(o.y-p.y)*2.2}}}}
+  p.vx+=(tx-p.vx)*Math.min(1,dt*8);p.vy+=(ty-p.vy)*Math.min(1,dt*8);p.x=clamp(p.x+p.vx*dt,-12.5,12.5);p.y=clamp(p.y+p.vy*dt,-10,11);
+  if(!Q.shown||Q.busy||Q.done)return;
+  let at=-1;GT.d.forEach((o,k)=>{if(!o.stone&&Math.hypot(o.x-p.x,o.y-p.y)<3.3)at=k});if(at!==GT.at){GT.at=at;GT.hold=0;if(at>=0)SFX.tap()}if(at>=0)GT.hold+=dt;
+  GT.d.forEach((o,k)=>{const on=k===at;o.fl.visible=on;if(on)o.fl.scale.setScalar(.85+.2*Math.min(1,GT.hold/.7));o.tm.emissiveIntensity=on?1:.35});
+  if(at>=0&&GT.hold>.7)gatePick(GT.d[at])}
+function gatePick(o){const sec=(performance.now()-Q.t0)/1000;if(Q.tFirst==null)Q.tFirst=sec;GT.hold=0;GT.at=-1;GT.auto=-1;o.fl.visible=false;const lab=$('gq').children;
+  if(o.v===Q.ans){Q.done=true;const first=Q.miss===0,tier=gain(first,Q.miss<2);const qi=lab[0].querySelector('i');if(qi){qi.textContent=fm(Q.ans);qi.className='ok'}lab[1].textContent=first?'Bravo !':'Voilà, c’est la bonne porte !';o.tm.emissive.setHex(0x5dff8f);o.tm.color.setHex(0x5dff8f);o.tm.emissiveIntensity=1;
+    SFX.good();const eq=sayEq();speak(first&&qStreak>=3?`${eq} ! Super série !`:`${eq} !`);for(let i=0;i<50;i++){const a=i/50*6.28;tv.set(Math.cos(a)*9,Math.sin(a)*9,(R()-.5)*5).applyQuaternion(o.o.quaternion);emit(o.o.position,tv,.9,2,[0x5dff8f,0xffe27a,0xffffff][i%3],1.6)}
+    const q0=Q;conceptCheck(Q.before);GT.ok=Q.ans;setTimeout(()=>{if(Q!==q0)return;GT&&(GT.passing=true);ringMesh.visible=true;if(boxMesh)boxMesh.visible=true;endQuiz(tier);setTimeout(()=>{if(!Q||!Q.gate){$('gq').classList.add('hide');$('posBox').style.visibility=''}},1100)},750)}
+  else{Q.miss++;Q.used.add(o.v);o.stone=true;o.lm.map.dispose();o.lm.map=gateLabel(fm(o.v),true);o.tm.color.setHex(0x77718a);o.tm.emissive.setHex(0);Q.busy=true;SFX.bad();player.coughUntil=performance.now()+900;
+    const last=Q.miss>=2;lab[1].textContent=last?'Il reste une porte : c’est la bonne !':'Pas tout à fait… Essaie une autre porte !';speak(last?`Regarde : ${sayEq()}.`:'Pas tout à fait. Essaie une autre porte !');const q0=Q;setTimeout(()=>{if(Q===q0)Q.busy=false},last?1900:1300)}}
+/* toucher une porte : le dragon y va tout seul */
+let gTap=null;canvas.addEventListener('pointerdown',e=>{gTap={x:e.clientX,y:e.clientY,t:performance.now()}});
+canvas.addEventListener('pointerup',e=>{if(!gTap||!GT||!Q||!Q.gate||!Q.shown||Q.busy||Q.done||performance.now()-gTap.t>450||Math.hypot(e.clientX-gTap.x,e.clientY-gTap.y)>16)return;let b=-1,bd=1e9;
+  GT.d.forEach((o,i)=>{if(o.stone)return;tv.copy(o.o.position).project(camera);const d=Math.hypot((tv.x+1)/2*innerWidth-e.clientX,(1-tv.y)/2*innerHeight-e.clientY);if(d<bd){bd=d;b=i}});if(bd<Math.max(90,innerHeight*.17)){GT.auto=b;SFX.tap()}});
 function endQuiz(tier){lastQuizT=raceT;$('qcard').classList.add('out');setTimeout(()=>{if(!Q||Q.done)$('quiz').classList.add('hide')},340);
   state='race';const p=player;
   if(tier){const sk=SK(p.d);p.boostT=tier.dur*sk.tdur*(ANI(p).tdur||1);p.boostMul=1+(tier.mul-1)*sk.tmul*(ANI(p).tmul||1);p.fireT=tier===TIERS[0]?1.3:.7;p.kick=Math.min(p.kick+tier.kick,12);big(tier.t,true);SFX.boost(tier===TIERS[0]);if(tier===TIERS[0])setTimeout(SFX.roar,120);shake=tier===TIERS[0]?1:.6}
@@ -1032,7 +1095,7 @@ function updHud(){if(CHASE()){$('pos').innerHTML='🐉';$('lap').textContent=lap
 
 /* ---------- Course ---------- */
 let state='menu',raceT=0,cdT=0,cdStep=0,combo=0,shake=0,timeScale=1,boostVis=0,hintT=0,endT=0,ringsGot=0,ringsSeen=0,lastTouchHint=0,simT=0;
-function startRace(){ac();GEO.reset();$('geo').classList.remove('on');SW.f=null;$('aniB').style.display='none';$('bSwat').classList.add('hide');lastQuizT=0;CH.c=null;const st0=state;state="count";makeRacers();state=st0;Q=null;fireballs.length=0;BOXES.forEach(b=>b.got=-9);updItem();makePortal();stats=[];raceT=0;combo=0;ringsGot=0;ringsSeen=0;lastRank=0;qStreak=0;newConcepts=[];
+function startRace(){ac();clearGate();$('gq').classList.add('hide');GEO.reset();$('geo').classList.remove('on');SW.f=null;$('aniB').style.display='none';$('bSwat').classList.add('hide');lastQuizT=0;CH.c=null;const st0=state;state="count";makeRacers();state=st0;Q=null;fireballs.length=0;BOXES.forEach(b=>b.got=-9);updItem();makePortal();stats=[];raceT=0;combo=0;ringsGot=0;ringsSeen=0;lastRank=0;qStreak=0;newConcepts=[];
   rings.forEach(r=>{r.got=-9;r.hitT=-9});
   ['menu','end','pause','parents'].forEach(i=>$(i).classList.add('hide'));$('bParents').classList.add('hide');$('quiz').classList.add('hide');$('hud').classList.remove('hide');$('bCal').classList.toggle('hide',SET.ctrl!=='tilt');
   pips();$('combo').textContent='';state='count';cdT=0;cdStep=0;stick.used=false;
@@ -1052,7 +1115,7 @@ const GEO={c:[],p:[],cur:-1,queue:[],shownT:0,
       else{el.innerHTML=`<b class="fl">📍</b><span><small>${it.o.fact}</small>${it.o.name}</span>`;speak(`${it.o.name} ! ${it.o.fact}`)}
       el.classList.add('on');this.shownT=it.k==='c'?3.6:4.6}}};
 /* état vivant transmis aux circuits (foules, tramways, feux d'artifice…) */
-const LIVE={get player(){return player},get racers(){return racers},get leader(){let b=null;for(const r of racers)if(!r.isChaser&&(!b||r.dist>b.dist))b=r;return b},get state(){return state},get racing(){return state==='race'||state==='count'||state==='done'},emit:(...a)=>emit(...a),sfx:k=>{try{SFX[k]()}catch(e){}},toast:t=>toastT<=.3&&toast(t)};
+const LIVE={get player(){return player},get racers(){return racers},get leader(){let b=null;for(const r of racers)if(!r.isChaser&&(!b||r.dist>b.dist))b=r;return b},get state(){return state},get racing(){return state==='race'||state==='count'||state==='done'},emit:(...a)=>emit(...a),sfx:k=>{try{SFX[k]()}catch(e){}},toast:t=>toastT<=.3&&toast(t),mood,flash(){const f=$('flash');f.style.transition='none';f.style.opacity=.55;void f.offsetWidth;f.style.transition='opacity .5s';f.style.opacity=0}};
 /* ---------- Pouvoirs (gagnés surtout par les maths) ---------- */
 const ITEMS={fire:{ic:'🔥',lb:'Feu',say:'Souffle de feu'},shield:{ic:'🛡️',lb:'Bouclier',say:'Bouclier'},star:{ic:'🌟',lb:'Étoile',say:'Étoile turbo'},eagle:{ic:'🦅',lb:'Aigle',say:'Métamorphose : aigle'},cloud:{ic:'☁️',lb:'Nuage',say:'Métamorphose : nuage'},magnet:{ic:'🧲',lb:'Aimant',say:'Aimant à anneaux'}};
 const fireballs=[];let fireHinted=store.get('fireHint',false);
@@ -1177,7 +1240,7 @@ function showEnd(){state='end';$('bItem').classList.add('hide');$('shieldB').cla
   const rev=[...new Set(stats.filter(s=>!s.ok).map(s=>s.s))].slice(0,5);$('eRev').textContent=rev.length?'On les reverra bientôt : '+rev.join(' · '):(stats.length?'Aucune erreur, champion !':'');
   const best=store.get('best',9);if(place<best)store.set('best',place);
   const allOk=stats.length>0&&ok===stats.length,earn=(chase?(CH.catches===0?3:CH.catches<=2?2:1):[3,2,1,1][place-1])+(allOk?1:0),before=STARS;STARS+=earn;store.set('stars',STARS);
-  const unl=[...DRAG,...CIRCUITS.map(c=>({...c,name:'le circuit '+c.name}))].filter(d=>d.star>before&&d.star<=STARS);
+  const unl=[...DRAG,...CIRCUITS.map(c=>({...c,name:(c.voyage?'le voyage ':'le circuit ')+c.name}))].filter(d=>d.star>before&&d.star<=STARS);
   $('eStars').innerHTML=`+${earn} ⭐ ${allOk?'(dont 1 pour le sans-faute !)':''} · Total : ${STARS} ⭐`+unl.map(d=>`<span class="unl">🔓 Débloqué : ${d.name} !</span>`).join('');
   if(unl.length){setTimeout(()=>{SFX.unlock();speak(`Incroyable ! Tu as débloqué ${unl.map(d=>d.name).join(' et ')} !`)},2600)}
   else{const nx=[...DRAG,...CIRCUITS.map(c=>({...c,name:c.name}))].filter(d=>d.star>STARS).sort((a,b)=>a.star-b.star)[0];if(nx)$('eStars').innerHTML+=`<span style="display:block;font-size:16px;color:#7a6aa0">Encore ${nx.star-STARS} ⭐ pour ${nx.name}</span>`}
@@ -1197,16 +1260,16 @@ const camPos=new THREE.Vector3(),camLook=new THREE.Vector3(),camUp=new THREE.Vec
 function updCamera(rdt){const p=player;if(!p)return;
   if(state==='menu'){menuA+=rdt*.16;const pp=p.mesh.position;frame(p.dist);const w=innerWidth,h=innerHeight;if(w>h*1.25&&w>=820)camera.setViewOffset(w,h,-w*.2,0,w,h);else if(h>w*.8)camera.setViewOffset(w,h,0,h*.24,w,h);else camera.clearViewOffset();vOff=true;tmpV.copy(pp).addScaledVector(F.R,Math.cos(menuA)*9).addScaledVector(F.T,Math.sin(menuA)*9+2).addScaledVector(F.U,2.2+Math.sin(menuA*.7)*1.2);camPos.lerp(tmpV,camInit?1-Math.exp(-rdt*3):1);camLook.copy(pp).addScaledVector(F.U,-1.5);camUp.copy(F.U)}
   else{if(vOff){camera.clearViewOffset();vOff=false}frame(p.dist);tmpV.copy(F.P).addScaledVector(F.R,p.x*.78).addScaledVector(F.U,p.y*.78+3.4).addScaledVector(F.T,-10.5-boostVis*2.5);
-    if(state==='quiz')tmpV.copy(p.mesh.position).addScaledVector(F.R,10).addScaledVector(F.T,7).addScaledVector(F.U,2.2);
+    if(state==='quiz'&&!(Q&&Q.gate))tmpV.copy(p.mesh.position).addScaledVector(F.R,10).addScaledVector(F.T,7).addScaledVector(F.U,2.2);
     if(state==='done'||state==='end'){endA+=rdt*.35;tmpV.copy(p.mesh.position).addScaledVector(F.R,Math.sin(endA)*12).addScaledVector(F.T,Math.cos(endA)*12).addScaledVector(F.U,3)}
     camPos.lerp(tmpV,camInit?1-Math.exp(-rdt*(state==='count'||state==='quiz'?3:7)):1);
     tmpL.copy(F.P).addScaledVector(F.R,p.x*.9).addScaledVector(F.U,p.y*.9+1.4).addScaledVector(F.T,16);
-    if(state==='done'||state==='end')tmpL.copy(p.mesh.position);if(state==='quiz')tmpL.copy(p.mesh.position).addScaledVector(F.U,-3.8).addScaledVector(F.T,-1);
+    if(state==='done'||state==='end')tmpL.copy(p.mesh.position);if(state==='quiz'&&!(Q&&Q.gate))tmpL.copy(p.mesh.position).addScaledVector(F.U,-3.8).addScaledVector(F.T,-1);
     camLook.lerp(tmpL,camInit?1-Math.exp(-rdt*9):1);camUp.copy(F.U).applyAxisAngle(F.T,-p.roll*.25)}
   camInit=true;camera.position.copy(camPos);if(shake>0){camera.position.x+=(R()-.5)*shake*.5;camera.position.y+=(R()-.5)*shake*.5;shake=Math.max(0,shake-rdt*1.8)}
   camera.up.copy(camUp);camera.lookAt(camLook);
   const fov=66+boostVis*14+clamp((p.speed-BASE)*.35,-4,6);if(Math.abs(camera.fov-fov)>.05){camera.fov=lerp(camera.fov,fov,Math.min(1,rdt*4));camera.updateProjectionMatrix()}
-  sky.position.copy(camera.position);oceanMat.uniforms.cam.value.copy(camera.position)}
+  sky.position.copy(camera.position);if(FIN_S){ocean.position.x=camera.position.x;ocean.position.z=camera.position.z}oceanMat.uniforms.cam.value.copy(camera.position)}
 
 /* ---------- Boucle ---------- */
 let last=performance.now(),fpsAcc=0,fpsN=0;
@@ -1230,6 +1293,7 @@ function loop(now){requestAnimationFrame(loop);let rdt=Math.min(.05,(now-last)/1
     if(state==='race'&&player&&!player.finishT&&raceT-lastQuizT>QUIZ_MAX){lastQuizT=raceT;player.cnt=0;toast('❓ Question surprise !');startQuiz();pips()}
     if(state!=='end'){raceT+=dt;for(const r of racers){moveRacer(r,dt);poseRacer(r,state==='quiz'?rdt*.35:dt)}}
     else for(const r of racers)poseRacer(r,rdt);
+    gateTick(state==='pause'?0:rdt);
     if(state==='done'){endT+=rdt;if(endT>3.2)showEnd()}
     if(hintT>0){hintT-=rdt;if(hintT<=0)$('hint').classList.add('hide')}
     if(state==='race'&&!stick.used&&SET.ctrl==='touch'&&raceT-lastTouchHint>14&&raceT>8&&!DBG.bot){lastTouchHint=raceT;const h=$('hint');h.innerHTML='<span class="hand">👆</span> Glisse ton doigt : le dragon te suit !';h.classList.remove('hide');hintT=3.5}
@@ -1251,7 +1315,7 @@ function refreshMenu(){
   const d=DRAG[viewIdx];$('dinfo').innerHTML=`<div class="dn">${d.name} <small style="font:600 14px Andika;color:#7a6aa0">— ${d.desc}</small></div><span>Vitesse</span><span class="bar">${bars(d.v)}</span><span>Maniabilité</span><span class="bar">${bars(d.m)}</span><span>Turbo</span><span class="bar">${bars(d.t)}</span>`+(isOpen(d)?'':`<div class="dn" style="font-size:16px;color:#c2410c">🔒 Encore ${d.star-STARS} ⭐ pour le débloquer</div>`);
   document.querySelectorAll('.md').forEach(b=>b.classList.toggle('sel',b.dataset.m===SET.mode));
   const cardC=c=>{const o=STARS>=c.star;return`<button class="cc${c.id===SET.circ?' sel':''}${o?'':' lock'}" data-c="${c.id}"><b>${c.emoji}</b><span>${c.short||c.name}${o?'':`<small>🔒 ${c.star} ⭐</small>`}</span></button>`};
-  $('circs').innerHTML=CIRCUITS.filter(c=>!c.river).map(cardC).join('');$('rivers').innerHTML=CIRCUITS.filter(c=>c.river).map(cardC).join('');
+  $('circs').innerHTML=CIRCUITS.filter(c=>!c.river&&!c.voyage).map(cardC).join('');$('rivers').innerHTML=CIRCUITS.filter(c=>c.river).map(cardC).join('');$('voyages').innerHTML=CIRCUITS.filter(c=>c.voyage).map(cardC).join('');
   $('play').textContent=isOpen(d)?'C\'est parti !':`Jouer avec ${DRAG[SET.color].name}`;
   const fr=frontier();$('lvl').innerHTML=`<b>${fr.name}</b> · ${LV[fr.lv]}`;
   const best=store.get('best',9);if(!$('note').dataset.msg)$('note').textContent=best<9?`Ton record : ${['🏆 1er','🥈 2e','🥉 3e','🏅 4e'][best-1]}`:''}
@@ -1260,7 +1324,7 @@ $('drags').onclick=e=>{const b=e.target.closest('.dc');if(!b)return;SFX.tap();if
   else speak(`${d.name} ! Il te faut ${d.star} étoiles pour le débloquer. Tu en as ${STARS}.`);
   refreshMenu();makeRacers();setTimeout(roarShow,250)};
 $('modes').onclick=e=>{const b=e.target.closest('.md');if(!b)return;SFX.tap();SET.mode=b.dataset.m;store.set('mode',SET.mode);document.querySelectorAll('.md').forEach(x=>x.classList.toggle('sel',x===b));speak(SET.mode==='transfo'?'Animaux ! À chaque passage de la ligne et de la porte magique, tu te transformes en un nouvel animal, avec un nouveau pouvoir !':SET.mode==='chase'?'Poursuite ! Un dragon de l\'ombre te poursuit. Réponds bien pour lui échapper, et deviens un aigle ou un nuage !':'Course ! Arrive le premier !')};
-$('rivers').onclick=e=>$('circs').onclick(e);
+$('rivers').onclick=$('voyages').onclick=e=>$('circs').onclick(e);
 $('circs').onclick=e=>{const b=e.target.closest('.cc');if(!b)return;SFX.tap();const c=CIRCUITS.find(x=>x.id===b.dataset.c);if(STARS<c.star){speak(`${c.name} ! Il te faut ${c.star} étoiles. Tu en as ${STARS}.`);toast(`🔒 Encore ${c.star-STARS} ⭐ pour ${c.name}`);return}SET.circ=c.id;store.set('circ',SET.circ);speak(c.name+' !');refreshMenu()};
 function roarShow(){if(!player)return;player.fireT=1.3;SFX.roar()}
 const TIPS=['Astuce : 6 anneaux d’or, et hop, une question !','Chaque bonne réponse donne un turbo 🔥','Enchaîne les bonnes réponses pour un SUPER TURBO !','Gagne des étoiles ⭐ pour débloquer des dragons','Le premier toucher compte : réfléchis bien !'];
@@ -1272,7 +1336,7 @@ $('play').onclick=async()=>{SFX.tap();if(playBusy)return;playBusy=true;const sp=
 let pausedFrom='race';
 $('bPause').onclick=()=>{SFX.tap();if(state==='race'||state==='count'||state==='quiz'){pausedFrom=state;state='pause';$('pause').classList.remove('hide')}};
 $('resume').onclick=()=>{SFX.tap();$('pause').classList.add('hide');state=pausedFrom;last=performance.now()};
-const toMenu=()=>{SFX.tap();stopListen();Q=null;['pause','end','quiz','hint','parents'].forEach(i=>$(i).classList.add('hide'));$('hud').classList.add('hide');$('menu').classList.remove('hide');$('bParents').classList.remove('hide');state='menu';viewIdx=SET.color;makeRacers();refreshMenu()};
+const toMenu=()=>{SFX.tap();stopListen();Q=null;clearGate();$('gq').classList.add('hide');mood(null,0);['pause','end','quiz','hint','parents'].forEach(i=>$(i).classList.add('hide'));$('hud').classList.add('hide');$('menu').classList.remove('hide');$('bParents').classList.remove('hide');state='menu';viewIdx=SET.color;makeRacers();refreshMenu()};
 $('quit').onclick=toMenu;$('toMenu').onclick=toMenu;$('again').onclick=()=>{SFX.tap();startRace()};
 $('bCal').onclick=()=>{SFX.tap();calibrate();toast('Inclinaison recentrée 🎯')};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&(state==='race'||state==='quiz'||state==='count')){pausedFrom=state;state='pause';$('pause').classList.remove('hide')}});
@@ -1292,6 +1356,7 @@ function renderParents(){const ceil=CEIL[AGE],unl=unlocked().length;const st=stu
   <h3>Âge de l’enfant</h3><p>L’âge fixe le plafond des notions qui peuvent se débloquer.</p>
   <div class="row ages">${AGES.map(a=>`<button class="seg${a===AGE?' sel':''}" data-age="${a}">${a===11?'11 ans et +':a+' ans'}</button>`).join('')}</div>
   <p>Plafond actuel : <b>${['grande section','CP','CE1','CE2','CM1','CM2'][ceil]}</b>. Étape en cours : <b>${frontier().name}</b>.</p>
+  <h3>Façon de répondre</h3><p>Avec les portes, l’enfant vole dans l’anneau qui porte le bon résultat. En « mélange », les portes servent seulement aux calculs déjà vus, et le clavier aux nouveaux : on ne peut pas valider une notion neuve par chance.</p><div class="row">${[['mix','Mélange'],['gates','Toujours les portes'],['pad','Toujours le clavier']].map(([k,n])=>`<button class="seg${ANSM===k?' sel':''}" data-ansm="${k}">${n}</button>`).join('')}</div>
   <h3>Pilotage en penchant</h3><p>Plus c’est facile, plus le dragon s’aide tout seul pour viser les anneaux, et plus il faut pencher franchement pour tourner.</p><div class="row">${[['easy','Facile'],['normal','Moyen'],['expert','Expert']].map(([k,n])=>`<button class="seg${SENS===k?' sel':''}" data-sens="${k}">${n}</button>`).join('')}</div>
   <h3>Tenue de la tablette</h3><p>Si la tablette est posée à plat ou trop penchée pendant la course, le jeu fait une petite pause et demande de la tenir droite, en face de l’enfant. Il repart tout seul. (Demande l’accès aux capteurs au premier « Jouer ». Sans capteur, rien ne change.)</p><div class="row"><button class="seg${POS.on?' sel':''}" data-pos="1">Vérifier la tenue</button><button class="seg${POS.on?'':' sel'}" data-pos="0">Ne pas vérifier</button></div>
   <h3>Ce qui coince</h3>${st.length?`<div class="stuck">${st.map(s=>`<b>${s}</b>`).join('')}</div>`:'<p>Rien pour l’instant.</p>'}
@@ -1301,6 +1366,7 @@ function renderParents(){const ceil=CEIL[AGE],unl=unlocked().length;const st=stu
   <div class="rbtns"><button class="btn main" data-x="1">Fermer</button><button class="btn" data-reset="1">Effacer les calculs</button><button class="btn" data-wipe="1">Recommencer le jeu</button></div><p style="font-size:14px;color:#7a6aa0">« Effacer les calculs » remet à zéro la grille de progression. « Recommencer le jeu » remet à zéro les étoiles, les œufs, les dragons et les circuits débloqués.</p>`;
   pc.onclick=e=>{const b=e.target.closest('button');if(!b)return;SFX.tap();
     if(b.dataset.x){$('parents').classList.add('hide');refreshMenu();return}
+    if(b.dataset.ansm){ANSM=b.dataset.ansm;store.set('ansm',ANSM);renderParents();return}
     if(b.dataset.sens){SENS=b.dataset.sens;store.set('sens',SENS);renderParents();return}
     if(b.dataset.pos){POS.on=b.dataset.pos==='1';store.set('posture',POS.on);renderParents();return}
     if(b.dataset.age){AGE=+b.dataset.age;store.set('age',AGE);publierProgres(true);renderParents();return}
@@ -1309,7 +1375,7 @@ function renderParents(){const ceil=CEIL[AGE],unl=unlocked().length;const st=stu
     if(b.dataset.reset){if(b.dataset.reset==='1'){b.dataset.reset='2';b.textContent='Sûr ? Toucher encore';return}PROG={};TO={};relearn=[];store.set('prog',PROG);store.set('to',TO);renderParents()}}}
 $('bParents').onclick=openGate;
 
-window.__race={get state(){return state},CH,animalize,transform,ANIMALS,SW,deflect,launchFire,setMorph,giveItem,useItem,fireballs,BOXES,get EGG(){return EGG},set EGG(v){EGG=v},hatchEgg,PORT,teleport(x,y,z){const s=nearestS(new THREE.Vector3(x,y,z));for(const r of racers){const lap=Math.floor(Math.max(0,r.dist)/L);r.dist=lap*L+s+(r.isP?0:120+R()*60);r.lapBase=lap*L;r.ri=rings.findIndex(q=>q.s>s);if(r.ri<0){r.ri=0;r.lapBase+=L}}camInit=false},loadCircuit,ensureCircuit,get CIRCUIT(){return CIRCUIT},CIRCUITS,DRAG,get STARS(){return STARS},set STARS(v){STARS=v},POS,tilt,tiltInput,get SENS(){return SENS},set SENS(v){SENS=v},setCtrl(c){SET.ctrl=c},postureTick,onOri,get player(){return player},get racers(){return racers},get Q(){return Q},answer,rings,L,get stats(){return stats},startRace,pickFact,record,unlocked,get PROG(){return PROG},CONCEPTS,setAge(a){AGE=a},renderParents,frNums};
+window.__race={goto(f){const s=f*(FIN_S||L);let i=rings.findIndex(q=>q.s>s);if(i<0)i=rings.length-1;for(const r of racers){r.dist=s+(r.isP?0:R()*50-60);r.ri=rings.findIndex(q=>q.s>r.dist);if(r.ri<0)r.ri=0}player.cnt=0;lastQuizT=raceT;camInit=false},info:()=>({calls:renderer.info.render.calls,tris:renderer.info.render.triangles}),get state(){return state},get Q(){return Q},get GT(){return GT},get FIN(){return FIN_S},get L(){return L},startQuiz,GEO,CH,animalize,transform,ANIMALS,SW,deflect,launchFire,setMorph,giveItem,useItem,fireballs,BOXES,get EGG(){return EGG},set EGG(v){EGG=v},hatchEgg,PORT,teleport(x,y,z){const s=nearestS(new THREE.Vector3(x,y,z));for(const r of racers){const lap=Math.floor(Math.max(0,r.dist)/L);r.dist=lap*L+s+(r.isP?0:120+R()*60);r.lapBase=lap*L;r.ri=rings.findIndex(q=>q.s>s);if(r.ri<0){r.ri=0;r.lapBase+=L}}camInit=false},loadCircuit,ensureCircuit,get CIRCUIT(){return CIRCUIT},CIRCUITS,DRAG,get STARS(){return STARS},set STARS(v){STARS=v},POS,tilt,tiltInput,get SENS(){return SENS},set SENS(v){SENS=v},setCtrl(c){SET.ctrl=c},postureTick,onOri,get player(){return player},get racers(){return racers},get Q(){return Q},answer,rings,L,get stats(){return stats},startRace,pickFact,record,unlocked,get PROG(){return PROG},CONCEPTS,setAge(a){AGE=a},renderParents,frNums};
 try{makePortraits()}catch(e){console.error(e)}makeRacers();refreshMenu();requestAnimationFrame(loop);
 }
 </script>
