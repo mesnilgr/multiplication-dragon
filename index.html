@@ -493,6 +493,7 @@ cough(){tone(180,.12,'triangle',.18,120);setTimeout(()=>tone(160,.14,'triangle',
   swat(){noise(.35,900,4000,.3,.8);tone(500,.25,'sine',.15,1500)},
   cheer(){noise(1.6,700,2600,.16,.5);for(let i=0;i<14;i++)setTimeout(()=>noise(.05,1500,5000,.18,1),80+i*90+Math.random()*60)},
   bell(){tone(1568,.45,'triangle',.2);tone(1568,.45,'triangle',.2,0,.28);tone(2093,.3,'sine',.08,0,.28)},
+  galop(){for(let i=0;i<6;i++)setTimeout(()=>noise(.05,300,900,.16,1),i*95)},cloche(){tone(1320,.5,'sine',.12);setTimeout(()=>tone(1180,.6,'sine',.1),220)},
   sifflet(){[587,740,880].forEach(f=>tone(f,.55,'triangle',.07,f*1.02));setTimeout(()=>[587,740,880].forEach(f=>tone(f,.9,'triangle',.07,f*.96)),650);noise(.5,1800,3200,.05,.8)},moteur(){tone(70,.7,'sawtooth',.08,120)},corne(){tone(98,1.4,'sawtooth',.1,96);tone(147,1.4,'triangle',.1,146)},wouf(){tone(420,.09,'square',.08,220);setTimeout(()=>tone(400,.1,'square',.08,200),170)},
   boom(){noise(.9,60,500,.35,.8);tone(90,.5,'sine',.2,40)},tap(){tone(900,.05,'sine',.12)},
   q(){[784,988,1175].forEach((f,i)=>tone(f,.18,'sine',.18,0,i*.07))}};
@@ -678,6 +679,8 @@ const CIRCUITS=[
   {id:'orient',fam:'li',name:'L’Orient-Express',short:'Orient-Express',emoji:'🚂',sub:'De Paris à Istanbul',star:10,voyage:true,src:'circuits/orient.js'}
   ,{id:'aero',fam:'li',name:'L’Aéropostale',short:'Aéropostale',emoji:'✉️',sub:'Le courrier de Toulouse au Chili',star:35,voyage:true,src:'circuits/aeropostale.js'}
   ,{id:'transsib',fam:'li',name:'Le Transsibérien',short:'Transsibérien',emoji:'❄️',sub:'De Moscou à Vladivostok',star:55,voyage:true,src:'circuits/transsib.js'}
+  ,{id:'alexandre',fam:'hi',name:'Alexandre le Grand',short:'Alexandre',emoji:'🐎',sub:'De la Macédoine à l’Indus',star:65,voyage:true,src:'circuits/alexandre.js'}
+  ,{id:'battuta',fam:'hi',name:'Ibn Battûta',short:'Ibn Battûta',emoji:'🐪',sub:'De Tanger à la Chine, et retour',star:70,voyage:true,src:'circuits/battuta.js'}
   /*LIGNES*/];
 const FAMS=[['vi','🏙️','Villes'],['fl','🏞️','Fleuves'],['hi','🏺','Histoire'],['ex','🧭','Explorer'],['li','🚂','Lignes']];const famOf=c=>c.fam||(c.river?'fl':'vi');let FAM=null;
 let CIRCUIT=null;
