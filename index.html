@@ -691,6 +691,7 @@ const CIRCUITS=[
   ,{id:'cargo',fam:'li',name:'Le porte-conteneurs',short:'Cargo',emoji:'🚢',sub:'De Shanghai au Havre, par le canal de Suez',star:140,voyage:true,src:'circuits/cargo.js'}
   ,{id:'cigogne',fam:'na',name:'Les cigognes',short:'Cigognes',emoji:'🪽',sub:'La grande migration, d’Alsace au Maroc',star:5,voyage:true,src:'circuits/cigogne.js'}
   ,{id:'goutte',fam:'na',name:'La goutte d’eau',short:'Goutte d’eau',emoji:'💧',sub:'Du nuage à la mer, et retour',star:15,voyage:true,src:'circuits/goutte.js'}
+  ,{id:'lune',fam:'ex',name:'Apollo 11',short:'Apollo 11',emoji:'🚀',sub:'De la Terre à la Lune, étape par étape',star:40,voyage:true,src:'circuits/lune.js'}
   /*LIGNES*/];
 const FAMS=[['vi','🏙️','Villes'],['fl','🏞️','Fleuves'],['hi','🏺','Histoire'],['na','🌿','Nature'],['ex','🧭','Explorer'],['li','🚂','Lignes']];const famOf=c=>c.fam||(c.river?'fl':'vi');let FAM=null;
 let CIRCUIT=null;
@@ -853,8 +854,10 @@ function makeRacers(){racers.forEach(r=>{scene.remove(r.mesh);if(r.label)scene.r
     c.label=label('Ombre','#e0344f');racers.push(c);CH.c=c;CH.catches=0;CH.cd=0;CH.roarT=0}}
 const SHADOW={name:'Ombre',main:0x241a33,belly:0x4b3a66,acc:0xff3355,horn:0xe8e0ff,css:'#3b2f55',v:3,m:3,t:3,star:0,desc:'Le dragon de l’ombre',rim:0x8a4dff,rimK:.55,wingE:.5,metal:.3,rough:.45,trail:[0x6a4a9a,0x2a1a3a]};
 const CH={gap0:42,c:null,catches:0,cd:0,roarT:0};const CHASE=()=>SET.mode==='chase'&&state!=='menu';
+/* certains voyages se font plus lentement, pour profiter du paysage */
+const VIT=()=>(FIN_S&&CIRCUIT&&CIRCUIT.mod&&CIRCUIT.mod.speed)||1;
 function chaseMove(r,dt){const p=player;const go=state!=='count'&&state!=='menu';let gap=p.dist-r.dist;
-  let base=BASE*1.13;base*=1+clamp((gap-35)/45,0,1.6);
+  let base=BASE*1.13*VIT();base*=1+clamp((gap-35)/45,0,1.6);
   if(p.morph==='cloud')base*=.5;if(r.slowT>0){r.slowT-=dt;base*=.4}if(r.stunT>0){r.stunT-=dt;base=0}if(p.finishT)base*=.3;
   const tgt=go?base:0;r.speed+=(tgt-r.speed)*Math.min(1,dt*(tgt>r.speed?1.6:3));r.dist+=r.speed*dt;
   const tx=p.morph==='cloud'?Math.sin(raceT*.8)*7:p.x,ty=p.morph==='cloud'?3:p.y+5;r.vx+=(clamp((tx-r.x)*1.6,-9,9)-r.vx)*Math.min(1,dt*3);r.vy+=(clamp((ty-r.y)*1.6,-8,8)-r.vy)*Math.min(1,dt*3);r.x+=r.vx*dt;r.y+=r.vy*dt;r.fireT-=dt;
@@ -1244,7 +1247,7 @@ function moveRacer(r,dt){if(r.isChaser){chaseMove(r,dt);return}if(r.isP&&dt>0)mo
   let base=r.base;
   if(!r.isP){const gap=r.dist-player.dist,late=player.dist>(FIN_S?FIN_S*.55:(LAPS-1)*L+L*.45);base*=1+clamp(-gap/420,-.13,late?.05:.15);
     if(r.quizT>0){r.quizT-=dt;if(r.quizT<=0){const x=R();const ti=x<r.skill*.6?0:x<r.skill?1:2;r.boostT=TIERS[ti].dur;r.boostMul=TIERS[ti].mul;r.fireT=ti===0?1:.5;r.kick=Math.min(r.kick+TIERS[ti].kick,12)}}}
-  const go=state!=='count';base*=ANI(r).spd||1;
+  const go=state!=='count';base*=(ANI(r).spd||1)*VIT();
   if(r.slowT>0){r.slowT-=dt;base*=.55}if(r.shieldT>0){r.shieldT-=dt}if(r.magnetT>0)r.magnetT-=dt;
   if(!r.isP&&state==='race'&&go){r.fireCd-=dt;if(r.fireCd<=0){r.fireCd=32+R()*22;if(player.dist>r.dist+12&&player.dist<r.dist+90&&!player.finishT)launchFire(r)}}
   const tgt=go?base*(r.boostT>0?r.boostMul:1)*(r.isP&&SET.ctrl==='tilt'?1-SPf().slow*clamp(Math.abs(r.vx)/12,0,1):1)+r.kick:0;

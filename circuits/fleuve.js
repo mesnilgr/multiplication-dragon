@@ -48,7 +48,7 @@ export function makeRiver(cfg){
       let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;S.forEach(s=>{x0=Math.min(x0,s.x);x1=Math.max(x1,s.x);z0=Math.min(z0,s.z);z1=Math.max(z1,s.z)});
       const cx=(x0+x1)/2,cz=(z0+z1)/2,size=Math.max(x1-x0,z1-z0)+1800;
       const col=cfg.col||((c,h,x,z,t,s)=>{if(h<s.y+1.5)c.setHex(0xd9c9a0);else if(h>s.y+90)c.setHex(0xf4f6fa);else c.setHSL(.27,.4,.42+nz(x,z)*.12)});
-      K.terrain(size,cfg.seg||300,H,(c,h,x,z)=>{if(h<0){c.setHex(0xd9c79a);return}const[i]=near(x,z);col(c,h,x,z,S[i].t,S[i])},cx,cz);
+      K.terrain(size,cfg.seg||300,H,(c,h,x,z)=>{if(h<0){c.setHex(cfg.fond??0xd9c79a);return}const[i]=near(x,z);col(c,h,x,z,S[i].t,S[i])},cx,cz);
       await ctx.step(.3);
       /* eau du fleuve : bande qui suit la pente */
       if(!cfg.dry){const pos=[];for(let i=0;i<N-1;i++){const a=S[i],b=S[i+1],wa=a.w/2+6,wb=b.w/2+6;const A=[a.x-a.dz*wa,a.y+.4,a.z+a.dx*wa],B=[a.x+a.dz*wa,a.y+.4,a.z-a.dx*wa],C=[b.x-b.dz*wb,b.y+.4,b.z+b.dx*wb],D=[b.x+b.dz*wb,b.y+.4,b.z-b.dx*wb];pos.push(...A,...B,...C,...C,...B,...D)}
@@ -82,7 +82,7 @@ export function makeRiver(cfg){
         barge(c=0x2f4f6f){return[K.part(new T.BoxGeometry(4,1.6,16),c,[0,.6,0]),K.part(new T.BoxGeometry(3.6,2.4,3.2),0xffffff,[0,2.4,-5.6]),K.part(new T.BoxGeometry(3.4,1,9),0x8a6a45,[0,1.8,1.5])]}};
       if(cfg.dry)ctx.oceanMat.side=T.DoubleSide;await cfg.decor(R);
       await ctx.step(.92);
-      K.clouds(K.puffRing(60,300,1400,180,280,cx,cz));
+      if(cfg.nuages!==false)K.clouds(K.puffRing(60,300,1400,180,280,cx,cz));
       ctx.trackGlows(W,cfg.glows?cfg.glows(R):[]);
       def._mov=R.mov;def._crowds=R.crowds;
       await ctx.step(.98)}};

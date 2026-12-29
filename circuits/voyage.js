@@ -7,7 +7,9 @@ const sm=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
 export const LAND=-400,SEA=900;
 export const inZone=(t,a,b,f=.03)=>sm((t-a)/f+1)*sm((b-t)/f+1);
 /* teintes du sol : [teinte, saturation, clarté] */
-const BIO={med:[.17,.36,.52],green:[.27,.42,.4],alp:[.28,.3,.38],desert:[.1,.52,.64],steppe:[.16,.36,.5],savane:[.13,.44,.5],tropic:[.3,.5,.34],rock:[.09,.14,.5],white:[.6,.12,.9]};
+const BIO={med:[.17,.36,.52],green:[.27,.42,.4],alp:[.28,.3,.38],desert:[.1,.52,.64],steppe:[.16,.36,.5],savane:[.13,.44,.5],tropic:[.3,.5,.34],rock:[.09,.14,.5],white:[.6,.12,.9],lune:[.1,.03,.52]};
+/* mélange de deux ambiances */
+const mix1=(a,b,k)=>Array.isArray(a)?a.map((v,i)=>v+(b[i]-v)*k):a>4096||b>4096?[16,8,0].reduce((n,s)=>n|Math.round((a>>s&255)+((b>>s&255)-(a>>s&255))*k)<<s,0):a+(b-a)*k;
 export function makeVoyage(cfg){const HW=(cfg.w||70)/2;const C=cfg.ctrl;let ct=null,V=null;
   /* position de chaque point du trajet, de 0 à 1 */
   const init=v=>{V=v;let from=0;const N=v.S.length;ct=C.map(c=>{let b=from,bd=1e18;for(let i=from;i<N;i++){const d=(v.S[i].x-c[0])**2+(v.S[i].z-c[1])**2;if(d<bd){bd=d;b=i}}from=b;return b/(N-1)})};
@@ -15,17 +17,18 @@ export function makeVoyage(cfg){const HW=(cfg.w||70)/2;const C=cfg.ctrl;let ct=n
   let off=null;const offs=v=>{init(v);off=v.S.map(s=>[mixAt(s.t,3),mixAt(s.t,4)])};
   const H=(x,z,v)=>{if(!off)offs(v);const[i]=v.near(x,z),s=v.S[i];const lat=-(x-s.x)*s.dz+(z-s.z)*s.dx,a=Math.abs(lat),o=off[i],wob=(v.nz(x*1.3,z*1.3)-.5)*70;
     const e=Math.max(-lat-o[0],lat-o[1])+(Math.min(o[0],o[1])>0?wob:0);let h;
-    if(e<=0)h=Math.max(-14,-1+e*.14);
+    if(e<=0)h=cfg.abime&&cfg.abime(s.t)?-2600:Math.max(-14,-1+e*.14);
     else{const out=Math.max(0,a-HW),k=sm(e/160)*sm(out/200);h=(s.y+1.4+Math.min(out*.05,6))*sm(e/45);
       const n=v.nz(x,z);h+=(cfg.hill?cfg.hill(s.t):10)*n*k;const du=cfg.dune?cfg.dune(s.t):0;if(du>0){const w=x*.021+z*.013+Math.sin(z*.012)*1.6,q=w/Math.PI-Math.floor(w/Math.PI);h+=du*(q<.7?sm(q/.7):sm((1-q)/.3))*sm(out/90)*(.4+n)}const m=cfg.mount?cfg.mount(s.t):0;
       if(m>0){const r=1-Math.abs(v.nz(x*1.9+300,z*1.9-200)*2-1);h+=m*(Math.pow(v.nz(x*1.3-90,z*1.3+170),1.3)*.75+r*r*.45)*sm(e/160)*sm(out/(cfg.valley||170))}}
+    if(e>0&&cfg.relief){const d=cfg.relief(x,z,s.t,a);if(d)h=Math.max(e>50?.4:-1,h+d)}
     for(const q of cfg.isles||[]){const d=q[2]*(1+(v.nz(x*2+q[0],z*2)-.5)*.35)-Math.hypot(x-q[0],z-q[1]);if(d>-60){const hi=d<0?-1+d*.14:Math.min(d*.25,3)+q[3]*sm(d/q[2])*(.65+.5*v.nz(x*2.3,z*2.3));h=Math.max(h,hi)}}
     for(const[t,w]of cfg.cross||[]){const c=v.at(t),u=Math.abs((x-c.x)*c.dx+(z-c.z)*c.dz+Math.sin(((z-c.z)*c.dx-(x-c.x)*c.dz)*.006)*60);if(u<w/2+60&&Math.hypot(x-c.x,z-c.z)<1300)h=Math.min(h,u<w/2?-5:-5+(h+5)*sm((u-w/2)/60))}
     return h};
   const biome=cfg.biome||(()=>'green');
   const col=(c,h,x,z,t,s)=>{if(!V)return;const b=biome(t,x,z),q=BIO[b]||BIO.green,n=V.nz(x*1.7,z*1.7),r=h-s.y;
     const snow=cfg.snow?cfg.snow(t):1e9;
-    if(h<2.4&&b!=='alp'&&b!=='white')c.setHSL(.12,.42,.74);
+    if(h<2.4&&b!=='alp'&&b!=='white'&&b!=='lune')c.setHSL(.12,.42,.74);
     else if(h>snow+n*26)c.setHSL(.58,.25,.9+n*.06);
     else if(r>70+n*40&&b!=='desert')c.setHSL(.08,.12,.4+n*.14);
     else c.setHSL(q[0]+(n-.5)*.03,q[1],q[2]+(n-.5)*.14)};
@@ -34,9 +37,11 @@ export function makeVoyage(cfg){const HW=(cfg.w||70)/2;const C=cfg.ctrl;let ct=n
     /* temps qu'il fait : neige, sable, pluie, autour du joueur */
     tick(t,dt,live){if(live.player&&live.state!=='menu'&&V){const p=live.player.mesh.position,u=V.near(p.x,p.z)[0]/(V.S.length-1);let best=0,kind=null;
         for(const z of cfg.zones||[]){const k=inZone(u,z[0],z[1],.025);if(k>best){best=k;kind=z[2]}}
-        if(kind&&kind!==this._zk){this._zk=kind}live.mood(this._zk?MOODS[this._zk]:null,best);if(best>.05)weather(kind,best,live,p,V,dt)}
+        /* ciel par étapes : [position, ambiance] */
+        if(cfg.ciel){let i=0;const C=cfg.ciel;while(i<C.length-2&&u>C[i+1][0])i++;const k=Math.round(sm((u-C[i][0])/(C[i+1][0]-C[i][0]))*24)/24;if(this._ck!==i+k||live.state!==this._cs){this._ck=i+k;this._cs=live.state;const A=C[i][1],B=C[i+1][1],o={};for(const q in A)o[q]=mix1(A[q],B[q],k);live.mood(o,1)}}
+        else{if(kind&&kind!==this._zk){this._zk=kind}live.mood(this._zk?MOODS[this._zk]:null,best);if(best>.05)weather(kind,best,live,p,V,dt)}}
       if(tick)tick.call(this,t,dt,live)}});
-  def.voyage=true;def.partner=cfg.partner;return def}
+  def.voyage=true;def.partner=cfg.partner;def.speed=cfg.speed||1;return def}
 /* ambiances : mélangées avec celle du voyage */
 const MOODS={
   haut:{zen:[.02,.05,.24],hor:[.62,.82,1],low:[.8,.88,.98],fog:0xc8dcf4,fogN:320,fogF:1250,sunI:2.6,sunCol:0xffffff,hemi:0xe8f2ff},
