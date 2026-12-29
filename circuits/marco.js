@@ -4,7 +4,7 @@ const S=SEA,A=LAND;
 const C=[[0,3500,0,42,42],[40,3120,0,70,75],[-40,2740,0,S,S],[60,2260,0,S,320],[0,1840,3,A,A],[-110,1360,14,A,A],[-60,930,6,-120,190],[70,500,34,A,A],[60,60,112,A,A],[-90,-380,186,A,A],[30,-790,146,A,A],[120,-1200,60,A,A],[40,-1700,42,A,A],[-80,-2200,46,A,A],[0,-2700,50,A,A],[50,-3180,54,A,A]];
 const P=(i,dx=0,dz=0)=>[C[i][0]+dx,C[i][1]+dz];const T0=i=>{let d=[0];for(let k=1;k<C.length;k++)d.push(d[k-1]+Math.hypot(C[k][0]-C[k-1][0],C[k][1]-C[k-1][1]));return d[i]/d[C.length-1]};
 const bump=(u,a,b,f=.05)=>{const s=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};return s((u-a)/f+1)*s((b-u)/f+1)};
-export default makeVoyage({seed:1271,ctrl:C,w:70,
+export default makeVoyage({speed:.7,seed:1271,ctrl:C,w:70,
   isles:[[250,2660,120,22],[-270,2480,130,40]],
   atmos:{zen:[.2,.46,.86],hor:[1,.9,.76],low:[.7,.8,.86],fog:0xe8dcc8,sun:[.45,.55,-.5],sunCol:0xffedc8,hemi:0xf2f0ff,hemiG:0x9a8458,fogN:220,fogF:1150},
   hill:u=>u<T0(2)?4:u>T0(14)-.02?16:18,mount:u=>250*bump(u,T0(8)-.01,T0(10),.07)+50*bump(u,T0(4)+.03,T0(5)+.02,.04),snow:u=>u>T0(7)&&u<T0(11)?118:1e9,

@@ -3,7 +3,7 @@ import{makeVoyage,LAND as L,SEA as S}from'./voyage.js';
 import{outils,trajet,bosse}from'./lignes.js';
 const C=[[0,3500,5,-72,S],[50,3100,5,-70,S],[-50,2700,7,L,L],[50,2300,8,L,L],[-50,1900,9,L,L],[50,1500,10,L,L],[-40,1100,12,L,L],[50,700,14,L,L],[-50,300,20,L,L],[60,-100,64,L,L],[-60,-500,120,L,L],[60,-900,176,L,L],[-40,-1300,194,L,L],[50,-1700,196,L,L],[-50,-2100,198,L,L],[40,-2500,200,L,L],[-30,-2900,200,L,L],[0,-3300,200,L,L]];
 const{P,T}=trajet(C);
-export default makeVoyage({seed:1911,ctrl:C,w:70,valley:100,
+export default makeVoyage({speed:.75,seed:1911,ctrl:C,w:70,valley:100,
   atmos:{zen:[.24,.52,.92],hor:[.98,.95,.94],low:[.78,.88,.96],fog:0xe4eef6,sun:[.4,.42,-.5],sunCol:0xfff2dc,hemi:0xf0f6ff,hemiG:0xb8c8da,fogN:220,fogF:1160},
   hill:u=>u<T(8)?5:u<T(11)?14:7,mount:u=>350*bosse(u,T(8.4),T(10.9),.05),snow:u=>-60,biome:u=>'white',
   zones:[[T(1.9),T(3.2),'night'],[T(6),T(7),'snow'],[T(13),T(14),'snow'],[T(16.3),1,'dusk']],
