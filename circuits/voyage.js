@@ -25,7 +25,7 @@ export function makeVoyage(cfg){const HW=(cfg.w||70)/2;const C=cfg.ctrl;let ct=n
   const biome=cfg.biome||(()=>'green');
   const col=(c,h,x,z,t,s)=>{if(!V)return;const b=biome(t,x,z),q=BIO[b]||BIO.green,n=V.nz(x*1.7,z*1.7),r=h-s.y;
     const snow=cfg.snow?cfg.snow(t):1e9;
-    if(h<2.4&&b!=='alp')c.setHSL(.12,.42,.74);
+    if(h<2.4&&b!=='alp'&&b!=='white')c.setHSL(.12,.42,.74);
     else if(h>snow+n*26)c.setHSL(.58,.25,.9+n*.06);
     else if(r>70+n*40&&b!=='desert')c.setHSL(.08,.12,.4+n*.14);
     else c.setHSL(q[0]+(n-.5)*.03,q[1],q[2]+(n-.5)*.14)};
@@ -36,7 +36,7 @@ export function makeVoyage(cfg){const HW=(cfg.w||70)/2;const C=cfg.ctrl;let ct=n
         for(const z of cfg.zones||[]){const k=inZone(u,z[0],z[1],.025);if(k>best){best=k;kind=z[2]}}
         if(kind&&kind!==this._zk){this._zk=kind}live.mood(this._zk?MOODS[this._zk]:null,best);if(best>.05)weather(kind,best,live,p,V,dt)}
       if(tick)tick.call(this,t,dt,live)}});
-  def.voyage=true;return def}
+  def.voyage=true;def.partner=cfg.partner;return def}
 /* ambiances : mélangées avec celle du voyage */
 const MOODS={
   snow:{zen:[.55,.66,.82],hor:[.88,.92,.98],low:[.85,.9,.96],fog:0xdfe8f2,fogN:90,fogF:620,sunI:1.9,hemi:0xf0f6ff},
@@ -67,6 +67,9 @@ export function props(R){const{K,T,ctx}=R;const P=K.part,B=(w,h,d)=>new T.BoxGeo
       for(const[x,z]of[[-.5,-1.4],[.5,-1.4],[-.5,1.4],[.5,1.4]])a.push(P(B(.4,2.7,.4),0xb88848,[x,1.35,z]));return a},
     horse(c=0xffffff){const a=[P(B(1.2,1.3,2.8),c,[0,2.3,0]),P(B(.6,1.6,.7),c,[0,3.4,1.5],[.4,0,0]),P(B(.6,.7,1.4),c,[0,4,2.1]),P(B(.2,1.2,.5),0xe8dccb,[0,3.7,1.15],[.4,0,0]),P(B(.25,1.4,.3),0xe8dccb,[0,2.2,-1.6],[-.3,0,0])];
       for(const[x,z]of[[-.4,-1.1],[.4,-1.1],[-.4,1.1],[.4,1.1]])a.push(P(B(.3,1.8,.3),c,[x,.9,z]));return a},
+    dog(c=0x5a6070,w=0xf4f4f0){const a=[P(S(.75,8,6),c,[0,1.5,0],0,[.9,.95,1.6]),P(S(.55,8,6),c,[0,2.1,1.35]),P(B(.4,.36,.7),w,[0,1.95,1.85]),P(S(.12,6,5),0x111111,[0,2.05,2.25]),P(Cy(.1,.22,1,5),w,[0,2.2,-1.2],[-.7,0,0]),P(B(.95,.25,.3),0xc8323a,[0,1.7,.75])];
+      for(const s of[-1,1])a.push(P(new T.ConeGeometry(.18,.5,4),c,[s*.3,2.65,1.3]));for(const[x,z]of[[-.4,-.8],[.4,-.8],[-.4,.7],[.4,.7]])a.push(P(B(.22,1.1,.24),w,[x,.55,z]));return a},
+    penguin(){return[P(S(.7,8,7),0x1d2433,[0,1,0],0,[1,1.35,.9]),P(S(.6,8,7),0xffffff,[0,.95,.2],0,[.9,1.2,.85]),P(S(.42,8,6),0x1d2433,[0,2.1,0]),P(new T.ConeGeometry(.12,.45,5),0xffa51f,[0,2.05,.5],[Math.PI/2,0,0]),P(B(.9,.12,.6),0xffa51f,[0,.08,.2])]},
     /* coque arrondie de navire : longueur l, largeur w */
     hull(l,w,h,c){const g=new T.CylinderGeometry(1,.62,h,16,1);g.scale(w/2,1,l/2);const a=g.attributes.position;for(let i=0;i<a.count;i++){const z=a.getZ(i)/(l/2);a.setY(i,a.getY(i)+z*z*h*.7);a.setX(i,a.getX(i)*(1-.35*z*z))}g.computeVertexNormals();return P(g,c,[0,h*.3,0])},
     trireme(sail=0xf6ead0,band=0xc8323a){const a=[O.hull(17,3.6,2.4,0x5a3620),P(B(2.6,.2,13),0xa87a48,[0,2,0]),P(Cy(.14,.18,9,6),0x6a4a2a,[0,6,0]),P(Cy(.1,.1,8,5),0x6a4a2a,[0,9.6,.1],[0,0,Math.PI/2]),P(new T.TorusGeometry(1.4,.22,6,12,4),0x5a3620,[0,5,-8.2],[0,Math.PI/2,0]),P(new T.ConeGeometry(.4,2.6,6),0xc9a227,[0,.4,9.2],[Math.PI/2,0,0])];
