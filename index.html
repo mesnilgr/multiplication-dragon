@@ -166,7 +166,7 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
 #geo{position:fixed;left:50%;top:160px;white-space:nowrap;transform:translate(-50%,-30px);opacity:0;transition:all .35s;display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.94);padding:8px 20px 8px 12px;border-radius:22px;box-shadow:0 6px 0 rgba(43,35,80,.25);font:700 30px Fredoka,sans-serif;color:var(--ink);pointer-events:none;z-index:6;max-width:80vw}
 #geo.on{opacity:1;transform:translate(-50%,0)}#geo .fl{font-size:58px;line-height:1}#geo em{font:600 18px Fredoka,sans-serif;color:#b7791f;background:#fff3c4;border-radius:12px;padding:1px 10px;margin-left:6px}#geo.on~#toast{top:262px}#geo small{display:block;white-space:normal;width:max-content;font:600 16px Andika,sans-serif;color:#6a5a90;max-width:520px}
 #chaseBar{display:none;margin-top:4px;font:700 20px Fredoka,sans-serif;color:#fff;background:rgba(60,30,90,.6);padding:3px 12px;border-radius:14px}#chaseBar.near{background:#e0344f;animation:ipulse .5s infinite}
-#fams{flex:1;display:grid;grid-template-columns:repeat(5,1fr);gap:5px}.fm{padding:4px 1px 3px;border-radius:14px;background:#e9f3ff;font:600 13px/1.15 Fredoka,sans-serif;box-shadow:0 3px 0 #c3d8ee;text-align:center}.fm b{display:block;font-size:20px;line-height:1.15}.fm.sel{background:#cfe6ff;outline:3px solid var(--ink)}
+#fams{flex:1;display:grid;grid-template-columns:repeat(6,1fr);gap:4px}.fm{padding:4px 1px 3px;border-radius:14px;background:#e9f3ff;font:600 12px/1.15 Fredoka,sans-serif;box-shadow:0 3px 0 #c3d8ee;text-align:center}.fm b{display:block;font-size:20px;line-height:1.15}.fm.sel{background:#cfe6ff;outline:3px solid var(--ink)}
 #circs{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;min-height:88px;align-content:start}.cc span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}.cc{min-width:0}
 .cc{display:flex;align-items:center;gap:8px;padding:5px 9px;border-radius:16px;background:#f3edff;font:600 17px Fredoka,sans-serif;box-shadow:0 3px 0 #d3c3e8;text-align:left}
 .cc{padding:4px 7px;gap:6px;font-size:15px;line-height:1.1}.cc b{font-size:24px}.cc small{display:block;font:600 11px Andika,sans-serif;color:#7a6aa0}
@@ -493,6 +493,7 @@ cough(){tone(180,.12,'triangle',.18,120);setTimeout(()=>tone(160,.14,'triangle',
   swat(){noise(.35,900,4000,.3,.8);tone(500,.25,'sine',.15,1500)},
   cheer(){noise(1.6,700,2600,.16,.5);for(let i=0;i<14;i++)setTimeout(()=>noise(.05,1500,5000,.18,1),80+i*90+Math.random()*60)},
   bell(){tone(1568,.45,'triangle',.2);tone(1568,.45,'triangle',.2,0,.28);tone(2093,.3,'sine',.08,0,.28)},
+  claquette(){for(let i=0;i<14;i++)setTimeout(()=>noise(.025,1500,3800,.16,2),i*46+i*i*.8)},
   fusee(){noise(.9,200,1600,.22,.7);tone(110,.8,'sawtooth',.06,330)},
   plouf(){noise(.3,300,1400,.22,1);tone(1500,.12,'sine',.08);setTimeout(()=>tone(2100,.14,'sine',.08),110);setTimeout(()=>tone(1700,.12,'sine',.07),230)},
   galop(){for(let i=0;i<6;i++)setTimeout(()=>noise(.05,300,900,.16,1),i*95)},cloche(){tone(1320,.5,'sine',.12);setTimeout(()=>tone(1180,.6,'sine',.1),220)},
@@ -687,8 +688,9 @@ const CIRCUITS=[
   ,{id:'amundsen',fam:'ex',name:'Amundsen',short:'Amundsen',emoji:'🐕',sub:'En traîneau jusqu’au pôle Sud',star:110,voyage:true,src:'circuits/amundsen.js'}
   ,{id:'concorde',fam:'li',name:'Le Concorde',short:'Concorde',emoji:'✈️',sub:'De Paris à New York, plus vite que le son',star:130,voyage:true,src:'circuits/concorde.js'}
   ,{id:'cargo',fam:'li',name:'Le porte-conteneurs',short:'Cargo',emoji:'🚢',sub:'De Shanghai au Havre, par le canal de Suez',star:140,voyage:true,src:'circuits/cargo.js'}
+  ,{id:'cigogne',fam:'na',name:'Les cigognes',short:'Cigognes',emoji:'🪽',sub:'La grande migration, d’Alsace au Maroc',star:5,voyage:true,src:'circuits/cigogne.js'}
   /*LIGNES*/];
-const FAMS=[['vi','🏙️','Villes'],['fl','🏞️','Fleuves'],['hi','🏺','Histoire'],['ex','🧭','Explorer'],['li','🚂','Lignes']];const famOf=c=>c.fam||(c.river?'fl':'vi');let FAM=null;
+const FAMS=[['vi','🏙️','Villes'],['fl','🏞️','Fleuves'],['hi','🏺','Histoire'],['na','🌿','Nature'],['ex','🧭','Explorer'],['li','🚂','Lignes']];const famOf=c=>c.fam||(c.river?'fl':'vi');let FAM=null;
 let CIRCUIT=null;
 const CTX={THREE,get W(){return world},get L(){return L},SP,F,frame,worldAt,distToTrack,distToTrack2D,nearestS,part,merge,makeBB,BBcloud,BBglow,cloudTex,islandGeo,fbm,hx,dummy,oceanMat,trackGlows,scene,renderer,
   step:p=>new Promise(r=>{loadProg(p);requestAnimationFrame(()=>setTimeout(r,0))})};
@@ -1346,7 +1348,7 @@ const EVT={def:null,s:0,at:0,asked:false,warned:false,open:false,over:false,k:1,
 /* Caravane : pas d'adversaires, chaque bonne réponse amène des compagnons de voyage */
 const CONVOY=()=>SET.mode==='convoy'&&state!=='menu';
 const CV={n:0,list:[],m:{},root:null,get cap(){return CIRCUIT&&CIRCUIT.id==='hannibal'?37:FIN_S?32:24},
-  kinds(){const id=CIRCUIT.id;return{hannibal:['elephant','elephant','horse'],troie:['horse','dolphin'],vasco:['dolphin','turtle','manta'],marco:['camel','camel','horse'],caire:['camel','horse'],nil:['elephant','camel'],casa:['camel','horse'],recif:['dolphin','turtle','manta'],orient:['horse','butterfly'],aero:['eagle','camel'],transsib:['dog','horse'],alexandre:['horse','elephant'],battuta:['camel','camel','horse'],magellan:['dolphin','turtle','manta'],amundsen:['penguin','dog'],concorde:['eagle','butterfly'],cargo:['dolphin','turtle','manta']}[id]||['elephant','dolphin','butterfly','horse']},
+  kinds(){const id=CIRCUIT.id;return{hannibal:['elephant','elephant','horse'],troie:['horse','dolphin'],vasco:['dolphin','turtle','manta'],marco:['camel','camel','horse'],caire:['camel','horse'],nil:['elephant','camel'],casa:['camel','horse'],recif:['dolphin','turtle','manta'],orient:['horse','butterfly'],aero:['eagle','camel'],transsib:['dog','horse'],alexandre:['horse','elephant'],battuta:['camel','camel','horse'],magellan:['dolphin','turtle','manta'],amundsen:['penguin','dog'],concorde:['eagle','butterfly'],cargo:['dolphin','turtle','manta'],cigogne:['horse','butterfly'],goutte:['butterfly','turtle'],lune:['eagle','butterfly'],tour80:['elephant','horse'],globule:['butterfly','manta']}[id]||['elephant','dolphin','butterfly','horse']},
   geo(k){if(this.m[k])return this.m[k];let g;if(ANIMALS[k]){const o=animalMesh(k);o.updateMatrixWorld(true);const a=[];o.traverse(q=>{if(!q.isMesh)return;const h=(q.geometry.index?q.geometry.toNonIndexed():q.geometry.clone()).applyMatrix4(q.matrixWorld);if(h.attributes.color)h.deleteAttribute('color');a.push(part(h,q.material.color))});g=merge(a)}
     else{const P=props({K:CTX,T:THREE});const b=merge(P[k]()),y={elephant:3.6,camel:3.6,horse:2.4,dog:1.4,penguin:1.2}[k],s={horse:.8,dog:1.3,penguin:1.5}[k]||.62;b.translate(0,-y,0);b.scale(s,s,s);const a=[b];for(const e of[-1,1])for(const[x,z,l]of[[2.1,.2,2.6],[3.3,-.3,2]]){a.push(part(new THREE.SphereGeometry(1,8,6),0xffffff,[e*x,1.4+x*.22,z],[0,e*-.35,e*.35],[1.3,.16,l*.5]))}g=merge(a)}
     const im=new THREE.InstancedMesh(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.7,side:THREE.DoubleSide}),40);im.frustumCulled=false;im.count=0;scene.add(im);return this.m[k]=im},
