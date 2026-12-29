@@ -8,7 +8,7 @@ const TC=(()=>{const d=[0];for(let i=1;i<C.length;i++)d.push(d[i-1]+Math.hypot(C
 const t=i=>TC[i],bump=(u,a,b,c)=>{const k=u<b?(u-a)/(b-a):(c-u)/(c-b);const q=Math.max(0,Math.min(1,k));return q*q*(3-2*q)};
 const P=(i,dx=0,dz=0)=>[C[i][0]+dx,C[i][1]+dz];
 export const RHONE=t(7);
-export default makeVoyage({seed:218,ctrl:C,w:64,valley:150,cross:[[RHONE,150]],
+export default makeVoyage({seed:218,ctrl:C,w:64,valley:150,speed:.7,cross:[[RHONE,150]],
   atmos:{zen:[.24,.5,.9],hor:[1,.9,.78],low:[.7,.78,.8],fog:0xe2e4e0,sun:[.5,.6,.35],sunCol:0xfff0d2,hemi:0xf2f0ff,hemiG:0x7d8a5a,fogN:200,fogF:1050},
   hill:u=>14,mount:u=>90*bump(u,t(2),t(4),t(6))+300*bump(u,t(8),t(12.5|0),t(16)),
   snow:u=>u<t(8)?120:96,
@@ -28,10 +28,10 @@ export default makeVoyage({seed:218,ctrl:C,w:64,valley:150,cross:[[RHONE,150]],
       const L2=[];for(let i=0;i<9;i++){const s=at(.004+i*.007);L2.push([s.x-s.dz*(150+(i%3)*34),s.z+s.dx*(150+(i%3)*34),i*.7,1.6,-.3])}O.scatter(O.trireme(0xf6ead0,0x5b2a86),L2)}
     /* la grande colonne : éléphants et soldats, du départ jusqu'en Italie */
     const ele=O.elephant(),man=O.man();
-    O.march(ele,14,tO(0)+.01,tO(6),{off:0,gap:R.len*(tO(6)-tO(0)-.01)/14,speed:5,scale:1.7});
-    O.march(man,60,tO(0)+.01,tO(6),{off:13,gap:R.len*(tO(6)-tO(0)-.01)/60,speed:5,scale:1.7,bob:.4});
-    O.march(ele,23,tO(8),tO(16),{off:-3,gap:24,speed:4,scale:1.7});O.march(ele,14,tO(9),1,{off:4,gap:R.len*(1-tO(9))/14,speed:4,scale:1.7});
-    O.march(man,90,tO(8),1,{off:-14,gap:R.len*(1-tO(8))/90,speed:4,scale:1.7,bob:.4});
+    O.march(ele,14,tO(0)+.01,tO(6),{off:0,gap:R.len*(tO(6)-tO(0)-.01)/14,speed:7,scale:1.7});
+    O.march(man,60,tO(0)+.01,tO(6),{off:13,gap:R.len*(tO(6)-tO(0)-.01)/60,speed:7,scale:1.7,bob:.4});
+    O.march(ele,23,tO(8),tO(16),{off:-3,gap:24,speed:6,scale:1.7});O.march(ele,14,tO(9),1,{off:4,gap:R.len*(1-tO(9))/14,speed:6,scale:1.7});
+    O.march(man,90,tO(8),1,{off:-14,gap:R.len*(1-tO(8))/90,speed:6,scale:1.7,bob:.4});
     await ctx.step(.6);
     /* bords de mer, oliviers, pins, sapins */
     R.bank(0,tO(3),180,'tree',[0x8a9a5a,0x6f8a48,0x9aa868],[6,190]);R.bank(tO(2),tO(9),260,'tree',[0x4f8a3c,0x6aa04a],[8,220]);R.bank(tO(3),tO(5),130,'fir',null,[8,130]);R.bank(tO(8),tO(11),300,'fir',null,[8,200]);R.bank(tO(14),1,240,'tree',[0x5aa448,0x7dbb52,0x4f9240],[8,240]);R.bank(tO(14)-.02,tO(15),160,'fir',null,[8,160]);
