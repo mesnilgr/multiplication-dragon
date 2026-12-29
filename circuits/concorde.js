@@ -3,7 +3,7 @@ import{makeVoyage,LAND as L,SEA as S}from'./voyage.js';
 import{outils,trajet,bosse}from'./lignes.js';
 const C=[[0,3500,8,L,L],[30,3080,8,L,L],[-50,2660,10,L,L],[50,2260,0,150,300],[-50,1840,0,S,S],[50,1420,0,S,S],[-50,1000,0,S,S],[50,580,0,S,S],[-50,160,0,S,S],[50,-260,0,S,S],[-50,-680,0,S,S],[50,-1100,0,S,S],[-40,-1520,0,S,S],[40,-1940,0,260,S],[-30,-2360,0,120,130],[20,-2760,4,-60,-58],[0,-3180,6,L,L],[0,-3580,6,L,L]];
 const{P,T}=trajet(C);const LIB=[-150,-2060,34,7];
-export default makeVoyage({seed:1976,ctrl:C,w:70,valley:120,isles:[LIB],
+export default makeVoyage({monture:'concorde',enVol:1,seed:1976,ctrl:C,w:70,valley:120,isles:[LIB],
   atmos:{zen:[.18,.48,.92],hor:[1,.93,.86],low:[.66,.82,.94],fog:0xdfeaf2,sun:[.5,.6,-.4],sunCol:0xfff4de,hemi:0xeef6ff,hemiG:0x90a070,fogN:240,fogF:1200},
   hill:u=>u>T(2.2)&&u<T(3.3)?30:6,mount:u=>0,biome:u=>'green',
   zones:[[T(4.6),T(10.8),'haut'],[T(15.4),1,'dusk']],
@@ -11,7 +11,7 @@ export default makeVoyage({seed:1976,ctrl:C,w:70,valley:120,isles:[LIB],
   places:[[P(0,0,-130),'Paris','Le Concorde peut transporter cent passagers.'],[P(2,0,60),'La Normandie','Son nez se baisse au décollage, pour que les pilotes voient la piste.'],[P(5),'Plus vite que le son','Au-dessus de l’océan, il dépasse la vitesse du son !'],[P(7,0,60),'Tout en haut','Il vole deux fois plus haut que le mont Everest !'],[P(9,0,60),'Mach deux','Deux fois la vitesse du son. Il va plus vite que le soleil !'],[P(12,0,120),'La descente','Il ne faut que trois heures et demie pour traverser l’océan.'],[P(13,0,-60),'La statue de la Liberté','C’est un cadeau de la France aux États-Unis.'],[P(16,0,60),'New York','À la montre, il est plus tôt qu’au départ !']],
   finishSay:'Bravo ! Tu as traversé l’océan Atlantique avec le Concorde !',
   partner:{ic:'✈️',txt:n=>`Mach ${Math.min(2,.8+.15*n).toFixed(1).replace('.',',')}`,fin:n=>`Le Concorde a atteint Mach ${Math.min(2,.8+.15*n).toFixed(1).replace('.',',')}`},
-  async decor(R){const X=outils(R,C),{K,T,Q,P,B,S,Cy,Co,G,rnd,at,side,tO}=X;X.supersonique();
+  async decor(R){const X=outils(R,C),{K,T,Q,P,B,S,Cy,Co,G,rnd,at,side,tO}=X;
     /* aéroport : piste, avions garés, tour de contrôle, aérogare ronde */
     X.piste(0,tO(1.5));{const L=[];for(let i=0;i<7;i++){const s=at(.006+i*.011),o=i%2?66:-66;L.push([s.x-s.dz*o,s.z+s.dx*o,Math.atan2(-s.dx,-s.dz)+(i%2?.9:-.9),1.9])}X.scatter(X.liner(),L.filter((_,i)=>i%2));X.scatter(X.liner(0xe0463a),L.filter((_,i)=>!(i%2)));
       let[x,z]=side(.05,-1,125),y=G(x,z)-1;Q.push(K.cyl(34,34,14,26,0xe4e0d6,x,y,z),K.cyl(35,35,2,26,0xf6f4ee,x,y+13,z),K.cyl(12,12,20,20,0xd4d0c6,x,y,z));for(let i=0;i<20;i++){const a=i/20*6.28;Q.push(P(B(5,6,.6),0x6fa8d0,[x+Math.cos(a)*34,y+7,z+Math.sin(a)*34],[0,-a+Math.PI/2,0]))}[x,z]=side(.03,1,110);y=G(x,z)-1;Q.push(K.cyl(3,4.4,44,12,0xf0ece2,x,y,z),K.cyl(8,5,5,12,0xe4e0d6,x,y+42,z),K.cyl(8.6,8,5,12,0x6fa8d0,x,y+47,z),K.cyl(9,9,1.4,12,0xffffff,x,y+52,z));X.foule(.003,.05,90,30,50)}

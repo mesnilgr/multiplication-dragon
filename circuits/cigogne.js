@@ -3,7 +3,7 @@ import{makeVoyage,LAND as L,SEA as S}from'./voyage.js';
 import{outils,trajet,bosse}from'./lignes.js';
 const C=[[0,3500,8,L,L],[60,3080,10,L,L],[-50,2660,12,L,L],[50,2240,8,L,L],[-50,1820,3,S,-55],[50,1420,30,L,L],[-40,1020,66,L,L],[50,600,26,L,L],[-60,200,30,L,L],[60,-220,24,L,L],[-40,-640,6,L,L],[30,-1020,3,S,-46],[-40,-1420,0,S,S],[40,-1820,3,-50,S],[-50,-2240,8,L,L],[50,-2660,10,L,L],[-40,-3120,14,L,L],[0,-3560,14,L,L]];
 const{P,T}=trajet(C);
-export default makeVoyage({seed:68,ctrl:C,w:70,valley:110,cross:[[T(1.7),120]],
+export default makeVoyage({monture:'cigogne',enVol:1,seed:68,ctrl:C,w:70,valley:110,cross:[[T(1.7),120]],
   atmos:{zen:[.2,.5,.93],hor:[1,.92,.8],low:[.68,.84,.94],fog:0xe6e8e2,sun:[.5,.6,.3],sunCol:0xfff2d2,hemi:0xf0f6ff,hemiG:0x9a9a5a,fogN:230,fogF:1140},
   hill:u=>u<T(3)?16:12,mount:u=>70*bosse(u,T(.4),T(1.2),.03)+300*bosse(u,T(5.4),T(6.6),.04)+90*bosse(u,T(13.4),T(14),.03),snow:u=>u>T(4.5)&&u<T(7.5)?130:1e9,
   biome:u=>u<T(2.6)?'green':u<T(5)?'med':u<T(7)?'alp':u<T(9)?'steppe':u<T(12)?'med':u<T(15)?'green':'steppe',

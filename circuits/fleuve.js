@@ -14,6 +14,8 @@ function sampleRiver(ctrl,n=700){const P=ctrl;const raw=[];const seg=P.length-1;
 const nz=(x,z)=>(Math.sin(x*.0123+Math.sin(z*.0071)*2.1)*Math.cos(z*.0109+Math.sin(x*.0053)*1.7)+Math.sin((x+z)*.031)*.35+1.35)/2.7;
 export function ctrlT(ctrl){const d=[0];for(let i=1;i<ctrl.length;i++)d.push(d[i-1]+Math.hypot(ctrl[i][0]-ctrl[i-1][0],ctrl[i][1]-ctrl[i-1][1]));return d.map(v=>v/d[d.length-1])}
 export function makeRiver(cfg){
+  /* monture au ras du sol ou de l'eau : chemin plus droit, fleuve assez large */
+  const ras=!!cfg.monture&&!cfg.enVol;if(ras&&!cfg.dry)cfg={...cfg,ctrl:cfg.ctrl.map(c=>[c[0],c[1],Math.max(c[2],50),c[3]])};
   const{S,len}=sampleRiver(cfg.ctrl,cfg.samples||700);const N=S.length;
   const at=t=>S[Math.max(0,Math.min(N-1,Math.round(t*(N-1))))];
   const side=(t,sd,off)=>{const s=at(t);return[s.x-s.dz*sd*(s.w/2+off),s.z+s.dx*sd*(s.w/2+off)]};
@@ -33,7 +35,7 @@ export function makeRiver(cfg){
     return h};
   /* piste : au-dessus du fleuve, puis embouchure, puis retour très haut (jamais parcouru) */
   const cp=[];const step=cfg.cpStep||200;const nC=Math.max(8,Math.round(len/step));
-  for(let k=0;k<=nC;k++){const t=k/nC,s=at(t);const wig=Math.sin(k*1.7)*Math.min(8,s.w*.15);cp.push([s.x-s.dz*wig,s.y+(cfg.trackY?cfg.trackY(t,s):cfg.monture?5:18),s.z+s.dx*wig])}
+  for(let k=0;k<=nC;k++){const t=k/nC,s=at(t);const wig=ras?0:Math.sin(k*1.7)*Math.min(8,s.w*.15);cp.push([s.x-s.dz*wig,s.y+(cfg.trackY?cfg.trackY(t,s):ras?5:18),s.z+s.dx*wig])}
   const finIdx=cp.length;cp.push([end.x+dirE[0]*230,cfg.finY??14,end.z+dirE[1]*230]);
   const lat=[-dirE[1],dirE[0]];const s0=S[0],dir0=[S[0].dx,S[0].dz];
   cp.push([end.x+dirE[0]*700+lat[0]*400,160,end.z+dirE[1]*700+lat[1]*400]);
@@ -44,6 +46,9 @@ export function makeRiver(cfg){
     countries:(cfg.countries||[]).map(([t,...r])=>[...P(TT(t)),...r]),places:(cfg.places||[]).map(([t,...r])=>[...P(TT(t)),...r]),finishSay:cfg.finishSay,
     tick(t,dt,live){if(this._crowds&&live)for(const c of this._crowds)c&&c.update(t,live);if(this._mov)for(const m of this._mov)m.update(t,live);if(cfg.tick)cfg.tick.call(this,t,dt,live)},
     async build(W,ctx){const K=makeKit(ctx,cfg.seed||7),T=K.T;
+      /* ce qui bouge s'écarte du chemin des coureurs */
+      if(ras){const mv=K.movers;K.movers=(parts,n,fn,mat)=>{let r=0,haut=0;for(const p of parts){p.computeBoundingBox();const b=p.boundingBox;r=Math.max(r,b.max.x,-b.min.x);haut=Math.max(haut,b.max.y)}
+        return mv(parts,n,(i,t,live)=>{const q=fn(i,t,live);if(!q||q[1]<-60)return q;const e=q[6]??1,lim=15+Math.min(16,r*e),[k,d]=near(q[0],q[2]);if(d>=lim||(cfg.des&&k/(N-1)<cfg.des))return q;const s=S[k];if(q[1]>s.y+13||q[1]+haut*e<s.y-1)return q;const lat=-(q[0]-s.x)*s.dz+(q[2]-s.z)*s.dx,m=(lat<0?-lim:lim)-lat;q[0]-=s.dz*m;q[2]+=s.dx*m;return q},mat)}}
       /* bornes du terrain */
       let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;S.forEach(s=>{x0=Math.min(x0,s.x);x1=Math.max(x1,s.x);z0=Math.min(z0,s.z);z1=Math.max(z1,s.z)});
       const cx=(x0+x1)/2,cz=(z0+z1)/2,size=Math.max(x1-x0,z1-z0)+1800;
@@ -87,7 +92,11 @@ export function makeRiver(cfg){
       def._mov=R.mov;def._crowds=R.crowds;
       await ctx.step(.98)}};
   /* hauteur du sol tel qu'il est dessiné (mêmes triangles que le terrain), pour marcher dessus */
-  {let g=null;const sg=cfg.seg||300,memo=new Map();def.sol=(x,z)=>{if(!g){let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;S.forEach(s=>{x0=Math.min(x0,s.x);x1=Math.max(x1,s.x);z0=Math.min(z0,s.z);z1=Math.max(z1,s.z)});const z=Math.max(x1-x0,z1-z0)+1800;g={x:(x0+x1)/2-z/2,z:(z0+z1)/2-z/2,d:z/sg}}
+  /* avancée (0 à 1) et hauteur du trajet au point le plus proche */
+  const proj=(x,z)=>{const i=near(x,z)[0],s=S[i],d=(x-s.x)*s.dx+(z-s.z)*s.dz,q=S[Math.max(0,Math.min(N-1,i+(d>0?1:-1)))],l=Math.hypot(q.x-s.x,q.z-s.z)||1,k=q===s?0:Math.min(1,Math.abs(d)/l);return[(i+Math.sign(d)*k)/(N-1),s.y+(q.y-s.y)*k]};
+  def.ou=(x,z)=>proj(x,z)[0];def.rail=(x,z)=>proj(x,z)[1]+2.75;
+  {let g=null;const sg=cfg.seg||300,memo=new Map();const terre=(x,z)=>{if(!g){let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;S.forEach(s=>{x0=Math.min(x0,s.x);x1=Math.max(x1,s.x);z0=Math.min(z0,s.z);z1=Math.max(z1,s.z)});const z=Math.max(x1-x0,z1-z0)+1800;g={x:(x0+x1)/2-z/2,z:(z0+z1)/2-z/2,d:z/sg}}
     const u=(x-g.x)/g.d,v=(z-g.z)/g.d,i=Math.floor(u),j=Math.floor(v),a=u-i,b=v-j,h=(i,j)=>{const k=i*4096+j;let y=memo.get(k);if(y===undefined)memo.set(k,y=H(g.x+i*g.d,g.z+j*g.d));return y};
-    return a+b<1?h(i,j)+(h(i+1,j)-h(i,j))*a+(h(i,j+1)-h(i,j))*b:h(i+1,j+1)+(h(i,j+1)-h(i+1,j+1))*(1-a)+(h(i+1,j)-h(i+1,j+1))*(1-b)}}
+    return a+b<1?h(i,j)+(h(i+1,j)-h(i,j))*a+(h(i,j+1)-h(i,j))*b:h(i+1,j+1)+(h(i,j+1)-h(i+1,j+1))*(1-a)+(h(i+1,j)-h(i+1,j+1))*(1-b)};
+    def.sol=cfg.dry?terre:(x,z)=>Math.max(terre(x,z),proj(x,z)[1]+.4)}
   def.R={S,at,side,H};return def}

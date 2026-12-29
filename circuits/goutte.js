@@ -3,7 +3,7 @@ import{makeVoyage,LAND as L,SEA as S}from'./voyage.js';
 import{outils,trajet,bosse}from'./lignes.js';
 const C=[[0,3500,250,L,L],[50,3120,250,L,L],[-50,2740,236,L,L],[50,2360,212,L,L],[-50,1980,184,L,L],[50,1600,140,L,L],[-60,1220,92,L,L],[50,880,46,L,L],[-40,520,40,L,L],[50,140,32,L,L],[-50,-240,24,L,L],[50,-640,16,L,L],[-60,-1040,11,L,L],[50,-1440,7,L,L],[-50,-1840,3,-52,-52],[40,-2240,0,95,110],[-40,-2640,0,S,S],[30,-3060,0,S,S],[0,-3480,0,S,S]];
 const{P,T}=trajet(C);
-export default makeVoyage({seed:2,ctrl:C,w:70,valley:90,isles:[[230,-2760,90,60],[-240,-3040,80,40]],
+export default makeVoyage({monture:{par:(d,u)=>u<T(1.75)||u>T(16.9)?'vapeur':u<T(2.9)?'flocon':u<T(4.75)?'glace':'goutte'},enVol:1,seed:2,ctrl:C,w:70,valley:90,isles:[[230,-2760,90,60],[-240,-3040,80,40]],
   atmos:{zen:[.2,.52,.95],hor:[1,.94,.88],low:[.7,.86,.96],fog:0xe2eef4,sun:[.4,.62,-.5],sunCol:0xfff4da,hemi:0xf0f8ff,hemiG:0x9ab07a,fogN:230,fogF:1150},
   hill:u=>u<T(4)?10:u<T(7)?22:12,mount:u=>280*bosse(u,T(2.9),T(6),.03),snow:u=>u<T(4.6)?-60:u<T(7)?190:1e9,
   biome:u=>u<T(4.8)?'white':u<T(7)?'alp':'green',

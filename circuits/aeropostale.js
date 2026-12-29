@@ -3,7 +3,7 @@ import{makeVoyage,LAND as L,SEA as S}from'./voyage.js';
 import{outils,trajet,bosse}from'./lignes.js';
 const C=[[0,3500,6,L,L],[60,3080,14,L,L],[-50,2680,62,L,L],[60,2280,8,S,-60],[-40,1880,3,S,60],[50,1500,3,70,S],[-50,1080,3,-50,S],[40,680,4,-60,S],[-40,260,3,60,S],[50,-180,0,S,S],[-50,-700,0,S,S],[40,-1200,0,S,S],[-30,-1620,3,S,70],[50,-2020,8,L,L],[-50,-2420,70,L,L],[60,-2800,150,L,L],[-40,-3180,80,L,L],[0,-3560,16,L,L]];
 const{P,T}=trajet(C);
-export default makeVoyage({seed:1930,ctrl:C,w:70,valley:110,isles:[[190,-1760,95,120],[-230,-420,70,30]],
+export default makeVoyage({monture:'avion',enVol:1,seed:1930,ctrl:C,w:70,valley:110,isles:[[190,-1760,95,120],[-230,-420,70,30]],
   atmos:{zen:[.18,.46,.9],hor:[1,.9,.78],low:[.66,.82,.92],fog:0xe2e4e2,sun:[.45,.6,.4],sunCol:0xfff0d0,hemi:0xf0f4ff,hemiG:0x9a8a5a,fogN:220,fogF:1120},
   hill:u=>u>T(5.4)&&u<T(8)?16:12,mount:u=>200*bosse(u,T(1.7),T(2.3),.04)+330*bosse(u,T(14.4),T(15.9),.045),snow:u=>u<T(4)?130:100,
   dune:u=>26*bosse(u,T(6.2),T(7.4),.03),biome:u=>u<T(1.5)?'green':u<T(3)?'alp':u<T(6)?'med':u<T(7.8)?'desert':u<T(9)?'savane':u<T(13)-.01?'tropic':u<T(14)?'steppe':u<T(16.4)?'alp':'med',

@@ -7,7 +7,7 @@ const C=[[0,3500,5,L,L],[40,3100,5,L,L],[-40,2700,0,60,75],[40,2300,0,S,S],[-40,
 const{P,T}=trajet(C);
 const sm=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
 /* hauteur du vol au-dessus du sol : on monte jusqu'à l'espace, puis on redescend vers la Lune */
-const HA=[[0,18],[.35,18],[1,42],[2,130],[3,250],[4,350],[5,400],[6,410],[8.6,410],[10,330],[11,280],[12,170],[13,48],[13.6,20],[20,18]].map(q=>[T(q[0]),q[1]]);
+const HA=[[0,18],[.35,18],[1,42],[2,130],[3,250],[4,350],[5,400],[6,410],[8.6,410],[10,330],[11,280],[12,170],[12.6,34],[13,8],[13.6,5],[20,5]].map(q=>[T(q[0]),q[1]]);
 const haut=u=>{let i=0;while(i<HA.length-2&&u>HA[i+1][0])i++;const[a,b]=[HA[i],HA[i+1]],p=HA[Math.max(0,i-1)],n=HA[Math.min(HA.length-1,i+2)],w=b[0]-a[0]||1,k=Math.max(0,Math.min(1,(u-a[0])/w)),m0=(b[1]-p[1])/((b[0]-p[0])||1)*w,m1=(n[1]-a[1])/((n[0]-a[0])||1)*w,k2=k*k,k3=k2*k;return(2*k3-3*k2+1)*a[1]+(k3-2*k2+k)*m0*.8+(-2*k3+3*k2)*b[1]+(k3-k2)*m1*.8};
 const JOUR={zen:[.16,.45,.92],hor:[1,.9,.82],low:[.64,.82,.94],fog:0xdceaf4,sunCol:0xfff2dc,sunI:2.6,hemi:0xe8f4ff,hemiG:0x90a878,fogN:260,fogF:1250},
  HAUT={zen:[.02,.06,.28],hor:[.5,.76,1],low:[.6,.8,.96],fog:0xa8ccec,sunCol:0xffffff,sunI:2.7,hemi:0xe8f2ff,hemiG:0x8098b0,fogN:380,fogF:1500},
@@ -17,7 +17,7 @@ const JOUR={zen:[.16,.45,.92],hor:[1,.9,.82],low:[.64,.82,.94],fog:0xdceaf4,sunC
 /* cratères : un par case, taille au hasard */
 const hz=(a,b)=>{const v=Math.sin(a*127.1+b*311.7)*43758.5453;return v-Math.floor(v)};
 const relief=(x,z,t,a)=>{let h=0;for(const[g,k]of[[300,1],[130,.42]]){const cx=Math.floor(x/g),cz=Math.floor(z/g);for(let i=-1;i<2;i++)for(let j=-1;j<2;j++){const p=cx+i,q=cz+j,s=hz(p+k*9,q);if(s<.3)continue;const X=(p+.2+hz(q,p+3)*.6)*g,Z=(q+.2+hz(p+7,q+1)*.6)*g,r=g*(.16+s*.22),d=Math.hypot(x-X,z-Z)/r;if(d<1.7)h+=r*(d<1?-.3+.46*d*d*d:.16*Math.pow(1-(d-1)/.7,2))}}return h*(.06+.94*sm((a-45)/90))};
-export default makeVoyage({seed:1969,ctrl:C,w:70,valley:150,speed:.78,nuages:false,fond:0x060a18,trackY:haut,seg:320,
+export default makeVoyage({monture:{par:(d,u)=>u>T(13)?'jeep':'fusee',des:T(13),perso:true,etages:[T(2.42),T(3.9),T(10.75)]},des:T(13),seed:1969,ctrl:C,w:70,valley:150,speed:.78,nuages:false,fond:0x060a18,trackY:haut,seg:320,
   abime:u=>u>T(4.6)&&u<T(9.4),relief:(x,z,t,a)=>t>T(8)?relief(x,z,t,a):0,isles:[[270,2230,170,26],[-330,1960,210,34],[330,1800,150,20]],
   atmos:{...JOUR,sun:[.55,.5,.35]},ciel:[[0,JOUR],[T(1.4),JOUR],[T(3.2),HAUT],[T(4.5),ORBITE],[T(5.7),ORBITE],[T(6.6),ESPACE],[T(8.8),ESPACE],[T(9.9),LUNE],[1,LUNE]],
   hill:u=>u<T(8)?3:12,mount:u=>150*bosse(u,T(16.2),1.2,.05),biome:u=>u<T(8)?'green':'lune',
@@ -28,7 +28,7 @@ export default makeVoyage({seed:1969,ctrl:C,w:70,valley:150,speed:.78,nuages:fal
   async decor(R){const X=outils(R,C),{K,T:H,Q,P:p,B,S:Sp,Cy,Co,G,rnd,at,side,tO,pt,F,len}=X,V3=H.Vector3,lam=new H.MeshLambertMaterial({vertexColors:true}),feu=new H.MeshBasicMaterial({vertexColors:true}),ctx=R.ctx;
     let mer=null;ctx.scene.children.forEach(o=>{if(o.material===ctx.oceanMat&&o.geometry.type==='PlaneGeometry')mer=o});
     /* pièce unique, tournée comme un avion : fn(t, live) -> {p, yaw, pitch, roll, s} ou rien */
-    const piece=(parts,fn,mat=lam)=>{const m=new H.Mesh(K.merge(parts),mat);m.rotation.order='YXZ';m.frustumCulled=false;m.visible=false;K.add(m);R.mov.push({update(t,live){const q=live&&live.player?fn(t,live):null;m.visible=!!q;if(!q)return;m.position.copy(q.p);m.rotation.set(q.pitch||0,q.yaw||0,q.roll||0);m.scale.setScalar(q.s||1);if(q.sy)m.scale.z*=q.sy}});return m};
+    const piece=(parts,fn,mat=lam)=>{const m=new H.Mesh(K.merge(parts),mat);m.rotation.order='YXZ';m.frustumCulled=false;m.visible=false;K.add(m);R.mov.push({update(t,live){const q=live&&live.player&&live.state!=='menu'&&(!(live.player.morph||live.player.animal)||st.poseK>.5)?fn(t,live):null;m.visible=!!q;if(!q)return;m.position.copy(q.p);m.rotation.set(q.pitch||0,q.yaw||0,q.roll||0);m.scale.setScalar(q.s||1);if(q.sy)m.scale.z*=q.sy}});return m};
     const debout=a=>{a.forEach(g=>g.rotateX(Math.PI/2));return a};/* modèle construit debout, puis couché le long de z */
     const W=0xf8f8fa,N=0x1c2028,GR=0xb8bec8,OR=0xe8b43a;
     /* ---- Saturne 5, en mètres, z = 0 au pied ---- */
@@ -48,17 +48,17 @@ export default makeVoyage({seed:1969,ctrl:C,w:70,valley:150,speed:.78,nuages:fal
     const mLem=debout(lem()).map(g=>g.translate(0,0,86.6));
     /* ---- état de la fusée ---- */
     const TH=[2.42,3.05,3.9,6,10.75].map(tO),PASSE=99,te=[null,null,null,null,null];
-    const st={ref:52,s:.45,x:null,y:0,yaw:0,pitch:0,b:new V3(),t:0},pas=(n,t)=>te[n]===null?-1:t-te[n],eu=new H.Euler(0,0,0,'YXZ'),d0=84,off=-25;
+    const st={ref:52,s:.17,x:null,y:0,yaw:0,pitch:0,b:new V3(),t:0},pas=(n,t)=>te[n]===null?-1:t-te[n],eu=new H.Euler(0,0,0,'YXZ'),d0=4,off=-3;
     const vers=(dz,k=1,x=0,y=0)=>new V3(x,y,dz).multiplyScalar(k).applyEuler(eu.set(st.pitch,st.yaw,0)).add(st.b);/* point de la fusée → monde */
-    const T0=tO(12.1),T1=tO(12.95),posLem=(()=>{const s=at(tO(13.2)),o=-34;return{x:s.x-s.dz*o,z:s.z+s.dx*o,yaw:Math.atan2(s.dx,s.dz)-2.1}})();posLem.y=G(posLem.x,posLem.z)+.1;
+    const T0=tO(12.98),T1=tO(13.25),posLem=(()=>{const s=at(tO(13.2)),o=-34;return{x:s.x-s.dz*o,z:s.z+s.dx*o,yaw:Math.atan2(s.dx,s.dz)-2.1}})();posLem.y=G(posLem.x,posLem.z)+.1;
     let etat='sol',alarme=0;
     R.mov.push({update(t,live){const dt=Math.min(.1,Math.max(0,t-st.t));st.t=t;if(!live||!live.player)return;const a=F.a,u=a/len;let saut=false;
       TH.forEach((h,i)=>{if(u<h)te[i]=null;else if(te[i]===null){const loin=(u-h)*len>110;te[i]=loin?t-PASSE:t;if(loin)saut=true;else live.sfx(i===3||i===1?'claquette':'boom')}});
       if(st.x===null||Math.abs(a-st.x)>150)saut=true;st.x=a;
-      const e3_=pas(3,t),e4=pas(4,t),cibleR=te[4]!==null?89.6:te[3]!==null?(e3_>6.6?118:98):te[2]!==null?90:te[0]!==null?78:52,cibleS=te[4]!==null?2.3:te[3]!==null?1.35:te[2]!==null?.95:te[0]!==null?.62:.45,kk=saut?1:Math.min(1,dt*1.1);st.ref+=(cibleR-st.ref)*kk;st.s+=(cibleS-st.s)*(saut?1:Math.min(1,dt*.7));
+      const e3_=pas(3,t),e4=pas(4,t),cibleR=te[4]!==null?89.6:te[3]!==null?(e3_>6.6?118:98):te[2]!==null?90:te[0]!==null?78:52,cibleS=te[4]!==null?.75+.9*(st.poseK||0):te[3]!==null?.52:te[2]!==null?.36:te[0]!==null?.24:.17,kk=saut?1:Math.min(1,dt*1.1);st.ref+=(cibleR-st.ref)*kk;st.s+=(cibleS-st.s)*(saut?1:Math.min(1,dt*.7));
       /* position : la fusée attend sur son pas de tir, puis monte et repart devant le dragon */
-      const ar=a<60?d0:a+24+52*sm((a-60)/240),q=pt(ar),ua=ar/len,h=haut(ua),dh=(haut(ua+.004)-haut(ua-.004))/(.008*len),lev=live.state==='menu'?0:sm((a-4)/150),ys=G(q.x+q.dz*off*-1,q.z+q.dx*off)+2.4+st.ref*st.s;
-      const o=off-(te[4]!==null?-3:0);st.b.set(q.x-q.dz*o,ys+(q.y+h+9-ys)*lev,q.z+q.dx*o);st.yaw=Math.atan2(q.dx,q.dz);const vert=-Math.PI/2,inc=-Math.atan(dh);st.pitch=vert+(inc-vert)*sm((a-90)/330);
+      const ar=a,q=pt(ar),ua=ar/len,h=haut(ua),dh=(haut(ua+.004)-haut(ua-.004))/(.008*len),lev=live.state==='menu'?0:sm((a-4)/150),ys=G(q.x+q.dz*off*-1,q.z+q.dx*off)+2.4+st.ref*st.s;
+      const o=off-(te[4]!==null?-3:0);{const m=live.player.mesh.position;st.b.set(m.x,m.y+3.4*(1-sm((a-90)/330)),m.z)}st.yaw=Math.atan2(q.dx,q.dz)-Math.max(-.4,Math.min(.4,(live.player.vx||0)*.02));const vert=-Math.PI/2,inc=-Math.atan(dh);st.pitch=vert+(inc-vert)*sm((a-90)/330);
       /* atterrissage de l'Aigle */
       if(te[4]!==null){const k=sm((u-T0)/(T1-T0));st.poseK=k;const by=posLem.y+(89.6-86.6)*st.s;st.b.y-=6*(1-k);st.b.set(st.b.x+(posLem.x-st.b.x)*k,st.b.y+(by-st.b.y)*Math.pow(k,.8),st.b.z+(posLem.z-st.b.z)*k);if(k>0)st.yaw+=(posLem.yaw-st.yaw+Math.PI*2)%(Math.PI*2)*k}else st.poseK=0;
       if(mer){const c=sm((u-tO(5.75))/(tO(7.1)-tO(5.75)));mer.visible=c<1&&u<tO(8);mer.position.y=-1500*c*c}

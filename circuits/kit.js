@@ -64,7 +64,7 @@ export function makeKit(ctx,seed0=1){const T=ctx.THREE,V=T.Vector3,{part,merge}=
         const j=Math.max(q.ex,w);const dy=j*Math.abs(Math.sin(t*9+q.ph))*1.4*scale*.5;put(q,i,dy,1+j*.12*Math.sin(t*18+q.ph))}
       im.instanceMatrix.needsUpdate=true;if(near&&t-o.lastCheer>8){o.lastCheer=t;live.sfx('cheer')}}};return o};
   /* objets animés instanciés : fn(i,t,live) -> [x,y,z, ry,rx,rz, s, sy] */
-  const movers=(parts,n,fn,mat)=>{const im=new T.InstancedMesh(merge(parts),mat||new T.MeshLambertMaterial({vertexColors:true}),n);im.frustumCulled=false;add(im);const dm=new T.Object3D();
+  const movers=(parts,n,fn,mat)=>{const im=new T.InstancedMesh(merge(parts),mat||new T.MeshLambertMaterial({vertexColors:true}),n);im.frustumCulled=false;im.instanceMatrix.setUsage(T.DynamicDrawUsage);add(im);const dm=new T.Object3D();
     const o={mesh:im,update(t,live){for(let i=0;i<n;i++){const q=fn(i,t,live);if(!q)continue;dm.position.set(q[0],q[1],q[2]);dm.rotation.set(q[4]||0,q[3]||0,q[5]||0);const sc=q[6]??1;dm.scale.set(sc,sc*(q[7]??1),sc);dm.updateMatrix();im.setMatrixAt(i,dm.matrix)}im.instanceMatrix.needsUpdate=true}};o.update(0,null);return o};
   const birdParts=(col=0xffffff,tip=0x333333)=>[part(new T.SphereGeometry(.35,8,6),col,[0,0,0],0,[.8,.7,1.6]),part(new T.BoxGeometry(1.6,.08,.6),col,[.75,.25,0],[0,0,.45]),part(new T.BoxGeometry(1.6,.08,.6),col,[-.75,.25,0],[0,0,-.45]),part(new T.BoxGeometry(.4,.09,.5),tip,[1.55,.6,0],[0,0,.45]),part(new T.BoxGeometry(.4,.09,.5),tip,[-1.55,.6,0],[0,0,-.45]),part(new T.ConeGeometry(.12,.4,5),0xffb020,[0,0,.75],[Math.PI/2,0,0])];
   /* volée d'oiseaux qui tournent autour d'un point ; ils s'envolent plus haut quand un dragon passe */

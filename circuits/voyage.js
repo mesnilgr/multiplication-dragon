@@ -33,7 +33,7 @@ export function makeVoyage(cfg){const HW=(cfg.w||70)/2;const C=cfg.ctrl;let ct=n
     else if(r>70+n*40&&b!=='desert')c.setHSL(.08,.12,.4+n*.14);
     else c.setHSL(q[0]+(n-.5)*.03,q[1],q[2]+(n-.5)*.14)};
   const tick=cfg.tick;
-  const def=makeRiver({w:70,...cfg,dry:true,H,col:cfg.col||col,ctrl:C.map(c=>[c[0],c[1],HW*2,c[2]]),finY:C[C.length-1][2]+(cfg.monture?5:17),archY:C[C.length-1][2],
+  const def=makeRiver({w:70,...cfg,dry:true,H,col:cfg.col||col,ctrl:C.map(c=>[c[0],c[1],HW*2,c[2]]),finY:C[C.length-1][2]+(cfg.monture&&!cfg.enVol?5:17),archY:C[C.length-1][2],
     /* temps qu'il fait : neige, sable, pluie, autour du joueur */
     tick(t,dt,live){if(live.player&&live.state!=='menu'&&V){const p=live.player.mesh.position,u=V.near(p.x,p.z)[0]/(V.S.length-1);let best=0,kind=null;
         for(const z of cfg.zones||[]){const k=inZone(u,z[0],z[1],.025);if(k>best){best=k;kind=z[2]}}

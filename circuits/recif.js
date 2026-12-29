@@ -7,7 +7,7 @@ const segD=(px,pz,a,b)=>{const dx=b[0]-a[0],dz=b[1]-a[1],l2=dx*dx+dz*dz;let t=((
 function floorH(x,z){let h=2.2*Math.sin(x*.021+1)*Math.cos(z*.017)+1.4*Math.sin((x+z)*.045);
   const d=segD(x,z,TRENCH[0],TRENCH[1]);if(d<120){const k=1-d/120;h-=64*k*k*(3-2*k)}
   return h}
-const def={
+const def={monture:'tortue',
   laps:2,ocean:false,
   atmos:{zen:[.12,.55,.72],hor:[.05,.36,.5],low:[.01,.1,.2],fog:0x15607a,fogN:30,fogF:520,sun:[.15,1,.1],sunCol:0xc8f4ff,sunI:2.1,hemi:0x9fe8ff,hemiG:0x17465a},
   cp:[[0,22,-320],[150,20,-335],[290,24,-285],[375,32,-175],[405,40,-50],[385,30,75],[300,22,170],[205,30,236],[110,24,262],[0,18,255],[-90,14,240],[-200,16,200],[-285,8,105],
