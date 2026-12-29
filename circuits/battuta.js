@@ -3,7 +3,7 @@ import{makeVoyage,LAND as L,SEA as S}from'./voyage.js';
 import{outils,trajet,bosse}from'./lignes.js';
 const C=[[0,3500,6,S,-75],[60,3080,6,S,-62],[-50,2660,5,S,-62],[60,2240,6,L,L],[-60,1820,22,L,L],[50,1400,14,L,L],[-50,980,0,S,S],[50,560,3,S,72],[-50,120,0,S,S],[60,-320,8,L,L],[-40,-740,8,L,L],[50,-1180,0,S,S],[-50,-1600,0,S,S],[40,-2020,4,72,S],[-40,-2420,0,S,S],[50,-2820,8,L,L],[-40,-3200,44,L,L],[0,-3560,18,L,L]];
 const{P,T}=trajet(C);
-export default makeVoyage({speed:.7,seed:1325,ctrl:C,w:70,valley:110,
+export default makeVoyage({monture:{terre:'chameau',mer:'boutre'},speed:.7,seed:1325,ctrl:C,w:70,valley:110,
   isles:[[150,-1130,60,5],[-110,-1230,70,5],[190,-1330,54,4],[-150,-1420,64,5],[130,-1500,70,6],[-230,-1120,60,5]],
   atmos:{zen:[.18,.46,.88],hor:[1,.89,.72],low:[.7,.82,.88],fog:0xeadfc8,sun:[.5,.58,-.4],sunCol:0xffeecb,hemi:0xf4f0ff,hemiG:0x9a8a58,fogN:220,fogF:1120},
   hill:u=>14,mount:u=>120*bosse(u,T(4),T(4.8),.04)+170*bosse(u,T(15.7),T(16.5),.045),snow:u=>u>T(15)?150:1e9,dune:u=>28*bosse(u,T(3.4),T(5.2),.03)+30*bosse(u,T(14.9),T(15.7),.03),
@@ -13,7 +13,7 @@ export default makeVoyage({speed:.7,seed:1325,ctrl:C,w:70,valley:110,
   places:[[P(0,0,-140),'Tanger','Ibn Battûta a vingt et un ans quand il part, tout seul.'],[P(3,0,-10),'Le Caire','Une ville immense, au bord du Nil.'],[P(5),'La route de La Mecque','Il marche avec une grande caravane de pèlerins.'],[P(7,0,-20),'Kilwa','Une ville bâtie en corail, au bord de l’océan Indien.'],[P(9,0,-60),'Delhi','Le sultan le nomme juge.'],[P(11,0,-160),'Les Maldives','Ici, on payait avec des coquillages !'],[P(13,0,-20),'Quanzhou','Un très grand port, plein de jonques et de porcelaine.'],[P(15,0,-60),'Tombouctou','Il a traversé tout le Sahara avec une caravane.'],[P(17,0,60),'Fès','Il raconte tous ses voyages, et on en fait un livre.']],
   finishSay:'Bravo ! Avec Ibn Battûta, tu as fait un des plus longs voyages du Moyen Âge !',
   partner:{ic:'🐪',txt:n=>`${Math.min(14,1+n)} chameaux`.replace(/^1 chameaux/,'1 chameau'),fin:n=>`Ta caravane compte ${Math.min(14,1+n)} chameau${n?'x':''}`},
-  async decor(R){const X=outils(R,C),{K,T,Q,P,B,S,Cy,Co,G,rnd,at,side,tO}=X;X.cortege(X.voyageur(),X.camel(0xc8323a),{mer:X.boutre(),off:20,gap:12,son:'cloche'});
+  async decor(R){const X=outils(R,C),{K,T,Q,P,B,S,Cy,Co,G,rnd,at,side,tO}=X;X.cortege(X.voyageur(),X.camel(0xc8323a),{mer:X.boutre(),off:30,gap:12,son:'cloche'});
     const minaret=(x,z,h,c,v)=>{const y=G(x,z)-1;Q.push(K.box(9,h,9,c,x,y,z),K.box(9.6,3,9.6,v,x,y+h*.55,z),K.box(9.6,3,9.6,v,x,y+h-5,z),K.box(5,8,5,c,x,y+h,z),P(S(2.2,10,8),0xffd24a,[x,y+h+9.6,z]))};
     /* Tanger : médina blanche sur la colline, port */
     {const W=0xffffff;R.town(.012,1,{n:80,spread:230,style:'white',colors:[W,0xf6f0e2,0xd8ecf4]});R.town(.04,1,{n:44,spread:180,style:'white',colors:[W,0xf6f0e2]});const p=side(.018,1,74);minaret(p[0],p[1],34,0xf0dcb0,0x3aa38f);const a=side(.002,1,30),b=side(.05,1,34);Q.push(...X.wall(a,b,9,3,0xe2c89a));X.etals(.006,.03,8,7);X.foule(.002,.04,90,2,26);X.fleet(X.boutre(),8,.004,tO(2.4),{speed:.004,scale:1.6,min:-150,spread:-60})}

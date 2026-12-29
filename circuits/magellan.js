@@ -4,7 +4,7 @@ import{outils,trajet,bosse}from'./lignes.js';
 const C=[[0,3500,0,75,72],[60,3100,0,170,260],[-60,2680,0,S,S],[60,2240,0,S,S],[-60,1800,0,S,95],[50,1360,0,S,105],[-50,940,0,80,76],[60,520,0,74,82],[-40,100,0,S,S],[60,-340,0,S,S],[-60,-780,0,S,S],[50,-1220,0,S,S],[-50,-1640,0,S,S],[60,-2060,0,S,S],[-60,-2480,0,S,120],[50,-2880,0,S,S],[-40,-3240,0,240,200],[0,-3580,0,72,75]];
 const{P,T}=trajet(C);
 const ISL=[[230,2690,120,130],[-240,2600,90,60],[190,-760,96,40],[-170,-1190,110,34],[210,-1300,120,50],[-220,-1390,80,40],[-190,-1640,90,150],[180,-1720,84,120],[250,-1560,70,40]];
-export default makeVoyage({seed:1519,ctrl:C,w:70,valley:60,isles:ISL,
+export default makeVoyage({monture:'caravelle',seed:1519,ctrl:C,w:70,valley:60,isles:ISL,
   atmos:{zen:[.12,.44,.9],hor:[1,.92,.8],low:[.6,.82,.92],fog:0xdde8ec,sun:[.5,.6,-.4],sunCol:0xfff2d6,hemi:0xeaf4ff,hemiG:0x86905c,fogN:230,fogF:1140},
   hill:u=>u<T(2)?18:u<T(5.4)?24:16,mount:u=>70*bosse(u,T(3.8),T(4.4),.02)+300*bosse(u,T(5.9),T(7.2),.035)+150*bosse(u,T(13.7),T(14.3),.03),snow:u=>u>T(5.4)&&u<T(7.8)?74:1e9,
   biome:u=>u<T(2)?'med':u<T(5)?'tropic':u<T(5.7)?'steppe':u<T(7.8)?'alp':u<T(13)?'tropic':'med',
@@ -13,7 +13,7 @@ export default makeVoyage({seed:1519,ctrl:C,w:70,valley:60,isles:ISL,
   places:[[P(0,0,-140),'Séville','Cinq navires partent en quinze cent dix-neuf.'],[P(4,0,20),'La baie de Rio','De l’eau, des fruits, et une grande montagne ronde.'],[P(5,0,20),'La Patagonie','Les marins y découvrent de drôles d’oiseaux : des manchots !'],[P(6,0,10),'Le détroit de Magellan','Un passage secret entre deux océans !'],[P(8,0,40),'L’océan Pacifique','Magellan le trouve si calme qu’il l’appelle Pacifique.'],[P(11),'Les Philippines','Des centaines d’îles pleines de cocotiers.'],[P(12),'Les Moluques','Les îles aux épices ! C’est Elcano qui commande maintenant.'],[P(14),'Le cap de Bonne-Espérance','Le vent souffle fort, mais le navire tient bon.'],[P(17,0,130),'Séville','Dix-huit marins reviennent avec Elcano, après presque trois ans.']],
   finishSay:'Bravo ! Tu as fait le tour du monde, comme le navire Victoria !',
   partner:{ic:'🐬',txt:n=>`${Math.min(14,1+n)} dauphin${n?'s':''}`,fin:n=>`${Math.min(14,1+n)} dauphin${n?'s ont':' a'} accompagné le navire Victoria`},
-  async decor(R){const X=outils(R,C),{K,T,Q,P,B,S,Cy,Co,G,rnd,at,side,tO}=X;X.navire(X.caravel(0xfff8ea,0xc8323a));
+  async decor(R){const X=outils(R,C),{K,T,Q,P,B,S,Cy,Co,G,rnd,at,side,tO}=X;X.navire(null);
     const seville=(u,cote)=>{const col=[0xffffff,0xf6d890,0xf2b89a,0xfff1d0];R.town(u,-1,{n:80,spread:220,style:'euro',colors:col});R.town(u,1,{n:80,spread:220,style:'euro',colors:col});const[x,z]=side(u+cote*.012,1,92),y=Math.max(1,G(x,z))-1,W=0xe8cf98;/* tour de l'Or, à douze côtés */Q.push(K.cyl(10,10,22,12,W,x,y,z),K.cyl(10.6,10.6,2,12,0xf6e6be,x,y+21,z),K.cyl(5,5,9,12,W,x,y+23,z),K.cyl(2.6,2.6,4,12,W,x,y+32,z),K.dome(2.8,1,0xffc83a,x,y+36,z));for(let i=0;i<12;i++){const a=i/12*6.28;Q.push(K.box(2.4,2.6,2.4,W,x+Math.cos(a)*9.4,y+23,z+Math.sin(a)*9.4))}
       const p=side(u,-1,130),yy=G(p[0],p[1])-1;Q.push(K.box(13,52,13,0xe2b888,p[0],yy,p[1]),K.box(10,12,10,0xf6e6be,p[0],yy+52,p[1]),K.cyl(3.4,3.8,7,10,0xe2b888,p[0],yy+64,p[1]),K.dome(3.6,1,0xd8a040,p[0],yy+71,p[1]),K.box(44,20,28,0xf0dcb0,p[0]+(p[0]>0?28:-28),yy,p[1]));R.bank(Math.max(0,u-.03),Math.min(1,u+.03),90,'tree',[0x5f8f3c,0xf2a02a,0x6fa044],[86,210])};
     seville(.02,1);X.foule(.002,.05,90,76,100,.6);

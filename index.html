@@ -1284,7 +1284,10 @@ function moveRacer(r,dt){if(r.isChaser){chaseMove(r,dt);return}if(r.isP&&dt>0)mo
   else{const id=r.lapBase+r.ri;if(r.fateIdx!==id){r.fateIdx=id;r.fate=R()<r.skill;const a=R()*6.28;r.mx=r.fate?(R()-.5)*1.5:Math.cos(a)*6.5;r.my=r.fate?(R()-.5)*1.2:Math.sin(a)*5.5}
     const tx=ring.x+r.mx+Math.sin(raceT*.7+r.ph)*.5,ty=ring.y+r.my;tvx=clamp((tx-r.x)*2,-10,10);tvy=clamp((ty-r.y)*2,-9,9);
     /* au sol, chacun garde sa place : on ne se traverse pas */
-    if(MT&&RIDE(r)&&auSol(r.dist)){if(state==='count')tvx=0;for(const o of racers)if(o!==r&&!o.isChaser&&Math.abs(o.dist-r.dist)<MCF(r).long){const dx=r.x-o.x;if(Math.abs(dx)<6)tvx+=(dx||r.ph-3>0?Math.sign(dx||1):-1)*(6-Math.abs(dx))*5}tvx=clamp(tvx,-12,12)}r.vx+=(tvx-r.vx)*Math.min(1,dt*4);r.vy+=(tvy-r.vy)*Math.min(1,dt*4)}
+    if(MT&&RIDE(r)&&auSol(r.dist)){if(state==='count')tvx=0;for(const o of racers)if(o!==r&&!o.isChaser&&Math.abs(o.dist-r.dist)<MCF(r).long){const dx=r.x-o.x;if(Math.abs(dx)<6)tvx+=(dx||r.ph-3>0?Math.sign(dx||1):-1)*(6-Math.abs(dx))*5}
+      /* ni devant la caméra : juste derrière le joueur, on se décale sur le côté */
+      const o=player,bk=o?o.dist-r.dist:0;if(o&&bk>2&&bk<MCF(o).cam[1]+8){const dx=r.x-o.x,sd=o.x>3?-1:o.x<-3?1:Math.sign(dx||r.ph-3);if(dx*sd<9)tvx+=sd*(9-dx*sd)*3}
+      tvx=clamp(tvx,-12,12)}r.vx+=(tvx-r.vx)*Math.min(1,dt*4);r.vy+=(tvy-r.vy)*Math.min(1,dt*4)}
   if(auSol(r.dist)&&!r.isChaser){if(RIDE(r))r.vy=-r.y*4;else if(r.y<-1.5)r.vy=Math.max(r.vy,(-1.5-r.y)*4)}
   r.x+=r.vx*dt;r.y+=r.vy*dt;
   if(Math.abs(r.x)>10){r.vx-=(r.x-Math.sign(r.x)*10)*18*dt;r.x=clamp(r.x,-12.5,12.5)}

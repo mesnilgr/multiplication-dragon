@@ -3,7 +3,7 @@ import{makeVoyage,LAND as L,SEA as S}from'./voyage.js';
 import{outils,trajet,bosse}from'./lignes.js';
 const C=[[0,3500,0,82,84],[60,3080,0,300,340],[-60,2660,0,S,S],[60,2240,0,S,S],[-50,1820,0,92,96],[50,1400,0,120,118],[-60,980,0,S,S],[60,560,0,S,S],[-60,140,0,S,S],[50,-280,0,130,140],[-20,-700,0,62,62],[20,-1100,0,62,62],[-40,-1500,0,S,S],[60,-1920,0,S,S],[-50,-2340,0,120,112],[50,-2760,0,S,S],[-30,-3180,0,S,150],[0,-3580,0,80,82]];
 const{P,T}=trajet(C);
-export default makeVoyage({seed:1869,ctrl:C,w:70,valley:70,isles:[[210,760,90,50],[-220,430,80,30],[200,-1660,80,120],[-190,-1800,70,60],[190,-2030,90,40]],
+export default makeVoyage({monture:'cargo',seed:1869,ctrl:C,w:70,valley:70,isles:[[210,760,90,50],[-220,430,80,30],[200,-1660,80,120],[-190,-1800,70,60],[190,-2030,90,40]],
   atmos:{zen:[.14,.46,.9],hor:[1,.93,.84],low:[.6,.82,.92],fog:0xdde9ee,sun:[.5,.6,-.4],sunCol:0xfff3da,hemi:0xeaf4ff,hemiG:0x86905c,fogN:240,fogF:1180},
   hill:u=>u<T(2)?5:u<T(6)?16:u<T(12)?7:14,mount:u=>120*bosse(u,T(8.7),T(9.4),.03)+60*bosse(u,T(13.7),T(14.3),.03),
   biome:u=>u<T(3)?'green':u<T(8)?'tropic':u<T(12)?'desert':u<T(15)?'med':'green',
@@ -12,7 +12,7 @@ export default makeVoyage({seed:1869,ctrl:C,w:70,valley:70,isles:[[210,760,90,50
   places:[[P(0,0,-140),'Shanghai','Le plus grand port du monde !'],[P(4),'Singapour','Des milliers de navires s’arrêtent ici.'],[P(5),'Le détroit de Malacca','Un passage étroit entre deux forêts.'],[P(7,0,60),'L’océan Indien','La nuit, les marins se guident avec le radar et les étoiles.'],[P(10,0,60),'Le canal de Suez','Un raccourci creusé dans le désert, pour ne plus faire le tour de l’Afrique.'],[P(13),'La Méditerranée','Une mer entourée de trois continents.'],[P(14),'Gibraltar','D’un côté l’Europe, de l’autre côté l’Afrique !'],[P(17,0,120),'Le Havre','Après environ un mois de mer, les jouets arrivent au magasin.']],
   finishSay:'Bravo ! Tous les conteneurs sont arrivés au Havre !',
   partner:{ic:'📦',txt:n=>`${Math.min(16,1+n)*100}`,fin:n=>`Ton navire apporte ${Math.min(16,1+n)*100} conteneurs`},
-  async decor(R){const X=outils(R,C),{K,T,Q,P,B,S,Cy,Co,G,rnd,at,side,tO}=X;X.porteConteneurs();
+  async decor(R){const X=outils(R,C),{K,T,Q,P,B,S,Cy,Co,G,rnd,at,side,tO}=X;
     const port=(t0,t1,off,n,c)=>{for(const sd of[-1,1]){for(let i=0;i<n;i++){const u=t0+(t1-t0)*(i+.5)/n,s=at(u),[x,z]=side(u,sd,off);X.portique(x,z,Math.atan2(s.dz*sd,-s.dx*sd),1.15,c[i%c.length])}X.piles(t0,t1,sd,off+24,off+90,46)}};
     /* Shanghai : port, tour aux perles, tour torsadée */
     port(0,.05,98,4,[0xe8463a,0x2f7ad0]);{let[x,z]=side(.045,-1,190),y=G(x,z)-1;const M=0xe85a7a;for(let i=0;i<3;i++){const a=i*2.09;Q.push(K.beam([x+Math.cos(a)*16,y,z+Math.sin(a)*16],[x+Math.cos(a)*5,y+40,z+Math.sin(a)*5],3,3,0xd8dce4))}Q.push(K.cyl(4,5,96,12,0xd8dce4,x,y,z),P(S(14,18,14),M,[x,y+36,z]),P(S(10,16,12),M,[x,y+92,z]),P(S(4,12,10),M,[x,y+112,z]),K.cyl(.6,1.8,40,8,0xe8ecf2,x,y+112,z));[x,z]=side(.03,1,200);y=G(x,z)-1;for(let i=0;i<22;i++)Q.push(P(B(26-i*.62,7.2,26-i*.62),i%2?0x9cc8e4:0xc0dcee,[x,y+3.6+i*7,z],[0,i*.09,0]));const Lt=[],col=[0xb8c8d8,0xd8d4cc,0x9ab0c8,0xe4dccc];for(let i=0;i<34;i++){const q=side(.004+rnd()*.07,i%2?1:-1,186+rnd()*90);if(G(q[0],q[1])>.6)Lt.push([q[0],q[1],14+rnd()*8,40+rnd()*70,col[i%4],[0,3,2,3][i%4]])}X.tours(Lt)}

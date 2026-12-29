@@ -4,7 +4,7 @@ const C=[[0,3100,30,70],[-150,2700,32,64],[-100,2200,40,55],[50,1700,45,48],[0,1
   [150,-1000,60,21],[100,-1500,60,12],[0,-2000,60,8],[-50,-2500,70,5],[0,-2900,90,2]];
 const TC=ctrlT(C);const t=i=>TC[i];
 const DES=t(5);/* au nord de Khartoum : désert */
-const def=makeRiver({seed:3311,ctrl:C,
+const def=makeRiver({monture:'felouque',seed:3311,ctrl:C,
   lakes:[[0,3350,320,70],[170,-330,140,21],[120,-640,150,21],[140,-880,130,21]],
   atmos:{zen:[.3,.56,.88],hor:[1,.88,.7],low:[.94,.78,.56],fog:0xf2dcb0,sun:[.5,.8,.2],sunCol:0xfff0d0,hemi:0xfff0dc,hemiG:0x8a7458},
   mount:u=>u<t(1)?18:4,
@@ -43,7 +43,7 @@ const def=makeRiver({seed:3311,ctrl:C,
     {const u=tO(8)-.004,s=at(u),ry=Math.atan2(s.dx,s.dz)+Math.PI/2;const[x,z]=side(u,-1,30),y=G(x,z);P.push(K.part(new T.BoxGeometry(80,36,16),0xd8aa70,[x,y+18,z],[0,ry,0]));
       const ca=Math.cos(ry),sa=Math.sin(ry);for(let k=0;k<4;k++){const d=-27+k*18,bx=x+ca*d+sa*-10,bz=z-sa*d+ca*-10;P.push(K.part(new T.BoxGeometry(9,14,8),0xe2b880,[bx,y+7,bz],[0,ry,0]),K.part(new T.BoxGeometry(6,10,6),0xe2b880,[bx,y+19,bz],[0,ry,0]),K.part(new T.BoxGeometry(8,7,3),0x3a6ab0,[bx,y+21,bz+0],[0,ry,0]))}}
     /* barrage d'Assouan */
-    {const u=tO(10),s=at(u),ry=Math.atan2(s.dx,s.dz)+Math.PI/2;P.push(K.part(new T.BoxGeometry(s.w+160,10,14),0xb8b0a0,[s.x,s.y-1,s.z],[0,ry,0]))}
+    {const u=tO(10),s=at(u),ry=Math.atan2(s.dx,s.dz);const L=(s.w+160)/2-24;for(const k of[-1,1]){const pose=(w,h,d,c,o,y)=>P.push(K.part(new T.BoxGeometry(w,h,d),c,[s.x-s.dz*k*o,s.y+y,s.z+s.dx*k*o],[0,ry,0]));pose(L,18,14,0xb8b0a0,24+L/2,2);pose(7,30,18,0xd8cfbc,26,8);pose(8.4,2,19.4,0xe0a040,26,23.5)}}
     /* palmiers et villages le long du fleuve en Égypte */
     R.bank(DES,1,700,'palm');R.town(tO(9),1,{n:30,spread:160,style:'mud'});R.town(tO(12),1,{n:40,spread:200,style:'mud'});
     /* Louxor : colonnes et obélisques */
@@ -63,4 +63,5 @@ const def=makeRiver({seed:3311,ctrl:C,
       const c0=side(tO(12),-1,180);R.mov.push(K.movers(cam,7,(i,tt)=>{const k=((tt*6+i*10)%400)-200,x=c0[0]+k*.2,z=c0[1]+k;return[x,G(x,z),z,0,0,0,1.3]}))}
     {const[x,z]=side(tO(13)+.02,1,90);R.mov.push(K.flock(x,40,z,80,16,{col:0xffffff,scale:3,sound:'gull'}))}
     K.addMerged(P)}});
+def.monture='felouque';
 export default def;

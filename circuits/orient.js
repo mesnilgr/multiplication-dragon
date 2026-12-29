@@ -3,7 +3,7 @@ import{makeVoyage,LAND as L,SEA}from'./voyage.js';
 import{outils,trajet,bosse}from'./lignes.js';
 const C=[[0,3500,4,L,L],[70,3050,5,L,L],[-60,2600,8,L,L],[60,2150,20,L,L],[-70,1700,34,L,L],[50,1250,12,L,L],[-40,800,7,L,L],[70,350,6,L,L],[-50,-100,8,L,L],[60,-550,30,L,L],[-60,-1000,56,L,L],[60,-1450,48,L,L],[-40,-1900,14,L,L],[50,-2350,5,L,L],[0,-2800,4,-170,SEA],[-40,-3200,4,-95,400],[0,-3560,4,-90,360]];
 const{P,T}=trajet(C);const OFF=21;
-export default makeVoyage({seed:1883,ctrl:C,w:70,valley:90,cross:[[T(2.45),110],[T(7.5),190]],
+export default makeVoyage({monture:{par:()=>'loco',rail:true},seed:1883,ctrl:C,w:70,valley:90,cross:[[T(2.45),110],[T(7.5),190]],
   atmos:{zen:[.24,.45,.84],hor:[1,.88,.76],low:[.72,.8,.84],fog:0xe6ded2,sun:[.5,.5,-.45],sunCol:0xffeccc,hemi:0xf2f0ff,hemiG:0x86905e,fogN:210,fogF:1080},
   hill:u=>12,mount:u=>230*bosse(u,T(3.3),T(4.4),.05)+190*bosse(u,T(9.1),T(11.3),.05),snow:u=>u<T(6)?120:u>T(9.3)&&u<T(11.2)?24:150,
   biome:u=>u<T(3)?'green':u<T(5)?'alp':u<T(8.6)?'green':u<T(12)?'alp':'med',
@@ -13,7 +13,7 @@ export default makeVoyage({seed:1883,ctrl:C,w:70,valley:90,cross:[[T(2.45),110],
   finishSay:'Bravo ! L’Orient-Express entre en gare d’Istanbul avec toi !',
   partner:{ic:'🚂',txt:n=>`${Math.min(14,1+n)} wagon${n?'s':''}`,fin:n=>`Ton train arrive avec ${Math.min(14,1+n)} wagon${n?'s':''}`},
   async decor(R){const X=outils(R,C),{K,T,Q,P,B,S,Cy,Co,G,rnd,at,side,tO}=X;
-    X.voie(OFF);X.train({off:OFF});
+    for(const o of[-7.5,0,7.5])X.voie(o);
     /* Paris : immeubles, tour Eiffel, gare */
     const hau=[0xf0e2c8,0xe8d8ba,0xf6ead4,0xe2d2b4];for(const u of[.004,.03])X.villes(tO(0)+u,{n:70,spread:220,colors:hau,h:[12,17]});X.gare(.016,1,OFF,{toit:0x66788c,n:3});
     {const[x,z]=side(tO(0)+.052,-1,112),y=G(x,z),c=0x8a5a3a,f=(h)=>2.6+34*Math.pow(1-h/125,2.4);const lv=[0,14,30,52,80,125];for(let i=0;i<5;i++)for(const[a,b]of[[-1,-1],[1,-1],[-1,1],[1,1]]){const p=f(lv[i]),q=f(lv[i+1]);Q.push(K.beam([x+a*p,y+lv[i],z+b*p],[x+a*q,y+lv[i+1],z+b*q],i<2?3.4:2,i<2?2.8:1.4,c));if(a===1)Q.push(K.beam([x+a*p,y+lv[i],z+b*p],[x-a*q,y+lv[i+1],z+b*q],.7,.6,c),K.beam([x-a*p,y+lv[i],z+b*p],[x+a*q,y+lv[i+1],z+b*q],.7,.6,c))}for(const h of[30,52,125]){const p=f(h)+2;Q.push(K.box(p*2,3,p*2,c,x,y+h-1,z))}Q.push(K.cyl(.4,1.4,16,6,c,x,y+126,z));for(const[a,b]of[[0,-1],[0,1]])Q.push(P(new T.TorusGeometry(20,1.4,6,18,Math.PI),c,[x,y+3,z+b*27]))}

@@ -3,7 +3,7 @@ import{makeVoyage,LAND as L,SEA as S}from'./voyage.js';
 import{outils,trajet,bosse}from'./lignes.js';
 const C=[[0,3500,6,L,L],[60,3080,5,L,L],[-40,2700,0,S,S],[50,2320,14,L,L],[-60,1900,42,L,L],[50,1480,6,-70,S],[-40,1060,4,-75,S],[60,640,8,L,L],[-50,220,6,L,L],[50,-220,14,L,L],[-50,-660,60,L,L],[60,-1100,44,L,L],[-50,-1540,120,L,L],[50,-1960,172,L,L],[-50,-2380,92,L,L],[50,-2800,14,L,L],[-40,-3200,6,L,L],[0,-3560,6,L,L]];
 const{P,T}=trajet(C);
-export default makeVoyage({seed:356,ctrl:C,w:70,valley:110,cross:[[T(8.45),150],[T(16.05),200]],
+export default makeVoyage({monture:{terre:'cheval',mer:'galere'},seed:356,ctrl:C,w:70,valley:110,cross:[[T(8.45),150],[T(16.05),200]],
   atmos:{zen:[.2,.48,.9],hor:[1,.9,.76],low:[.7,.8,.86],fog:0xe8dfcc,sun:[.45,.6,-.4],sunCol:0xfff0d0,hemi:0xf2f0ff,hemiG:0x94865a,fogN:220,fogF:1120},
   hill:u=>14,mount:u=>110*bosse(u,T(3.6),T(4.3),.04)+120*bosse(u,T(9.8),T(11),.05)+330*bosse(u,T(12.1),T(14.1),.045),snow:u=>u>T(11.6)&&u<T(14.7)?112:1e9,dune:u=>24*bosse(u,T(6.8),T(7.5),.03),
   biome:u=>u<T(2.4)?'med':u<T(4.7)?'steppe':u<T(6.4)?'med':u<T(7.8)?'desert':u<T(9)?'green':u<T(11.6)?'steppe':u<T(14.6)?'alp':'tropic',
@@ -12,7 +12,7 @@ export default makeVoyage({seed:356,ctrl:C,w:70,valley:110,cross:[[T(8.45),150],
   places:[[P(0,0,-140),'Pella','Alexandre devient roi à vingt ans.'],[P(2,0,60),'L’Hellespont','Un bras de mer entre l’Europe et l’Asie.'],[P(4,0,60),'Gordion','La légende raconte qu’il a tranché un nœud que personne ne savait défaire !'],[P(6),'Alexandrie','Il fonde une grande ville, et lui donne son nom.'],[P(8),'Babylone','Une ville immense, avec une porte toute bleue.'],[P(10),'Persépolis','Le palais des rois de Perse, avec ses hautes colonnes.'],[P(13,0,150),'L’Hindou Kouch','Il faut passer des cols pleins de neige.'],[P(16,0,170),'Bucéphalie','Il donne à une ville le nom de Bucéphale, son cheval adoré.']],
   finishSay:'Bravo ! Tu as suivi Alexandre le Grand jusqu’au bout de son voyage !',
   partner:{ic:'🐎',txt:n=>`${Math.min(14,1+n)} cavalier${n?'s':''}`,fin:n=>`${Math.min(14,1+n)} cavalier${n?'s sont arrivés':' est arrivé'} avec Bucéphale`},
-  async decor(R){const X=outils(R,C),{K,T,Q,P,B,S,Cy,Co,G,rnd,at,side,tO}=X;X.cortege(X.cavalier(),X.cavalier(0x9a6238,0x3a5fa8,0xc8ccd4),{mer:X.trireme(0xffffff,0xd4a017),off:20,gap:11,s:1.8,v:8,bob:.9,son:'galop'});
+  async decor(R){const X=outils(R,C),{K,T,Q,P,B,S,Cy,Co,G,rnd,at,side,tO}=X;X.cortege(X.cavalier(),X.cavalier(0x9a6238,0x3a5fa8,0xc8ccd4),{mer:X.trireme(0xffffff,0xd4a017),off:30,gap:11,s:1.8,v:8,bob:.9,son:'galop'});
     const st=[0xfff6e2,0xf2e2c4,0xffffff,0xf6ead4];
     /* Pella : temples, maisons, oliviers */
     {X.villes(.03,{n:46,spread:190,colors:st});let p=side(.016,-1,70);X.temple(p[0],p[1],46,24,{ry:.2});p=side(.05,1,78);X.temple(p[0],p[1],36,20,{ry:-.3,t:0x3a6a9a});X.foule(.002,.03,80,4,30);R.bank(0,tO(1.7),260,'tree',[0x8a9a5a,0x9aa868,0x6f8a48],[12,220]);X.seme(X.horse(0x8a5a34),26,tO(.4),tO(1.5),14,90,{s:[1.5,1.8]})}

@@ -3,7 +3,7 @@ import{makeVoyage,LAND as L,SEA as S}from'./voyage.js';
 import{outils,trajet,bosse}from'./lignes.js';
 const C=[[0,3500,5,L,L],[60,3060,5,L,L],[-50,2620,6,L,L],[60,2180,28,L,L],[-60,1760,46,L,L],[50,1320,16,L,L],[-50,880,10,L,L],[60,440,8,L,L],[-40,0,10,L,L],[50,-440,8,L,L],[-30,-860,4,S,-46],[50,-1300,4,S,-44],[-50,-1740,12,L,L],[50,-2180,26,L,L],[-50,-2620,8,L,L],[40,-3080,6,L,L],[0,-3560,4,-150,300]];
 const{P,T}=trajet(C);const OFF=21;
-export default makeVoyage({seed:9288,ctrl:C,w:70,valley:120,cross:[[T(1.7),170],[T(7),190],[T(14.3),210]],
+export default makeVoyage({monture:{par:()=>'loco',rail:true},seed:9288,ctrl:C,w:70,valley:120,cross:[[T(1.7),170],[T(7),190],[T(14.3),210]],
   atmos:{zen:[.26,.48,.84],hor:[.98,.9,.86],low:[.74,.84,.94],fog:0xe4eaf2,sun:[.55,.38,-.4],sunCol:0xffe8d0,hemi:0xf0f4ff,hemiG:0x9aa6b8,fogN:190,fogF:1000},
   hill:u=>12,mount:u=>150*bosse(u,T(3),T(4),.05)+190*bosse(u,T(10),T(11.4),.05)+90*bosse(u,T(12.6),T(13.4),.05),snow:u=>u<T(2.2)?160:u<T(14.7)?-20:120,
   biome:u=>u<T(2.6)?'green':u<T(14.8)?'white':'green',
@@ -13,7 +13,7 @@ export default makeVoyage({seed:9288,ctrl:C,w:70,valley:120,cross:[[T(1.7),170],
   finishSay:'Bravo ! Tu as traversé toute la Russie avec le Transsibérien !',
   partner:{ic:'🚂',txt:n=>`${Math.min(14,1+n)} wagon${n?'s':''}`,fin:n=>`Ton train arrive avec ${Math.min(14,1+n)} wagon${n?'s':''}`},
   async decor(R){const X=outils(R,C),{K,T,Q,P,B,S,Cy,Co,G,rnd,at,side,tO}=X;
-    X.voie(OFF,{neige:true});X.train({off:OFF,c1:0x1f5a3c,c2:0x2f7a4a,b:0xf2c84a,chasse:true,neige:true});X.aurore(tO(5.3),tO(7.8));
+    for(const o of[-7.5,0,7.5])X.voie(o,{neige:true});X.aurore(tO(5.3),tO(7.8));
     /* Moscou : Kremlin et cathédrale aux bulbes colorés */
     {const col=[0xf6e0c0,0xf2c8b0,0xffffff,0xe8d8c0];X.villes(.03,{n:56,spread:200,colors:col,h:[10,16]});X.gare(.014,1,OFF,{c:0xf2d890,toit:0x2f7a5a});const[x,z]=side(.03,-1,84),y=G(x,z)-1,M=0xc8583a;Q.push(K.box(38,9,38,0xf4ead8,x,y,z),K.box(28,10,28,M,x,y+9,z));X.bulbe(x,y+18,z,6,24,M,0xffd24a);const cc=[[0x2f8ad0,0xffffff],[0x3aa35a,0xf2d04a],[0xd8403a,0x3aa35a],[0xf2a02a,0x2f6fae],[0x8a4ac0,0xffd24a],[0x2fb0a0,0xffffff],[0xe85a8a,0xffd24a],[0x4a6ad0,0xf2d04a]];for(let i=0;i<8;i++){const a=i*Math.PI/4+.2,r=i%2?17:14;X.bulbe(x+Math.cos(a)*r,y+9,z+Math.sin(a)*r,i%2?3.5:4.4,i%2?13:20,M,cc[i][0],cc[i][1])}
       const p0=side(.036,-1,62),p1=side(.07,-1,62);Q.push(...X.wall(p0,p1,12,4,0xb0402e));for(let k=0;k<4;k++){const f=k/3,a=p0[0]+(p1[0]-p0[0])*f,b=p0[1]+(p1[1]-p0[1])*f;Q.push(...X.tower(a,b,6,24,0xb0402e,0x2f7a4a),P(S(1.6,8,6),0xffd24a,[a,G(a,b)+38,b]))}X.foule(.004,.03,70,-14,8)}

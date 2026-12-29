@@ -4,7 +4,7 @@ const S=SEA;
 const C=[[0,3500,0,75,95],[60,3120,0,130,230],[0,2700,0,S,S],[-110,2250,0,S,S],[40,1750,0,S,S],[140,1250,0,S,S],[40,760,0,420,S],[-60,330,0,130,S],[60,-80,0,85,S],[170,-500,0,140,S],[80,-950,0,110,S],[-60,-1400,0,90,S],[20,-1820,0,85,S],[140,-2250,0,420,S],[60,-2700,0,S,S],[-60,-3120,0,300,330],[0,-3500,0,70,95]];
 const P=(i,dx=0,dz=0)=>[C[i][0]+dx,C[i][1]+dz];const T0=i=>{let d=[0];for(let k=1;k<C.length;k++)d.push(d[k-1]+Math.hypot(C[k][0]-C[k-1][0],C[k][1]-C[k-1][1]));return d[i]/d[C.length-1]};
 export const CAP=T0(8);
-export default makeVoyage({seed:1497,ctrl:C,w:70,
+export default makeVoyage({monture:'caravelle',seed:1497,ctrl:C,w:70,
   isles:[[-260,2330,130,110],[250,2180,170,170],[-300,1960,100,60],[300,2520,80,40]],
   atmos:{zen:[.14,.44,.88],hor:[1,.92,.82],low:[.62,.8,.92],fog:0xdce6ec,sun:[.5,.6,-.4],sunCol:0xfff2d8,hemi:0xeaf4ff,hemiG:0x8a8a5a,fogN:220,fogF:1100},
   hill:u=>u<T0(2)?34:u<T0(9)?20:12,mount:u=>u>T0(6)&&u<T0(9.0|0)+.03?210:u>T0(15)-.02?70:0,valley:60,

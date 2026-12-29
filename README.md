@@ -46,7 +46,16 @@ Dans le menu, les mondes sont rangés en familles (`fam` dans `CIRCUITS`) : vill
 Chaque dragon garde les étoiles gagnées avec lui (`GROW`, clé `grow`). Il change d'allure à 6, 15 et 30 étoiles (`PALIERS`, `parures`). Il ne perd jamais rien, et la taille ne change pas la vitesse.
 
 ## Les montures
-Dans certains voyages, le dragon ne vole pas : il monte un éléphant (Hannibal) ou conduit un traîneau à chiens (Amundsen), au ras du sol. Il suffit d'écrire `monture:'elephant'` ou `monture:'traineau'` dans le fichier du voyage ; les modèles sont dans `circuits/montures.js`. Dans le menu, chaque famille montre les mondes gagnés et le prochain à débloquer ; les suivants restent une surprise.
+Dans la plupart des voyages, le dragon ne vole pas : il conduit une monture, au ras du sol, sur l'eau ou en l'air. Les villes et les îles se font à dos de dragon. Les modèles et leurs réglages (caméra, taille, son) sont dans `circuits/montures.js`. Dans le fichier du voyage :
+
+- `monture:'elephant'` : la même monture tout du long ;
+- `monture:{terre:'chameau',mer:'boutre'}` : elle change au bord de la mer ;
+- `monture:{par:(d,u)=>'loco',rail:true}` : elle change selon l'avancée `u` (de 0 à 1) ; `rail` pose la monture sur des voies tracées avec `X.voie` à -7,5, 0 et 7,5 ;
+- `enVol:1` : la monture vole comme le dragon.
+
+Rien ne doit rester sur le chemin (13 unités de chaque côté) : le petit décor est écarté tout seul, pas les ponts ni les barrages.
+
+Un seul monde est ouvert au départ (Îles). Les autres s'ouvrent un par un avec les étoiles ; le menu montre les mondes gagnés et le prochain de chaque famille, les suivants restent une surprise.
 
 ## Ajouter un circuit
 

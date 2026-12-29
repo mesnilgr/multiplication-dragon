@@ -3,12 +3,11 @@ import{makeRiver,ctrlT}from'./fleuve.js';
 const C=[[-3200,-100,14,90],[-2800,-200,22,82],[-2300,-100,30,72],[-1800,50,36,62],[-1300,0,40,54],[-1000,80,42,50],[-700,250,44,46],[-600,600,46,42],[-500,1100,50,36],
   [-200,1300,55,30],[200,1200,52,26],[600,1350,60,18],[1100,1300,62,12],[1600,1250,65,8],[2000,1000,70,5],[2200,700,80,3],[2500,600,100,1.5]];
 const TC=ctrlT(C);const t=i=>TC[i];const sm=(a,b,x)=>{const k=Math.max(0,Math.min(1,(x-a)/(b-a)));return k*k*(3-2*k)};
-const def=makeRiver({seed:1862,ctrl:C,
+const def=makeRiver({monture:'barque',seed:1862,ctrl:C,
   mount:u=>u<t(2)?50:u>t(9)&&u<t(11)?40:4,
   hill:u=>u>t(14)?2:14,
   canyon:u=>u>t(10)-.012&&u<t(11)?85*sm(t(10)-.012,t(10)-.002,u)*(1-sm(t(11)-.012,t(11),u)):0,
   tight:[[t(10)-.002,220]],
-  trackY:(u,s)=>Math.abs(u-t(7))<.008?22:18,
   col:(c,h,x,z,u,s)=>{if(h<s.y+1.6)c.setHex(0xcbbf9a);else if(u>t(14))c.setHSL(.22,.38,.46);else if(h>s.y+40)c.setHex(0x8a8f86);else c.setHSL(.26,.42,.38+Math.sin(x*.013)*Math.cos(z*.017)*.05)},
   countries:[[[C[0][0],C[0][1]],'🇩🇪','Allemagne','Tu pars d’Allemagne !'],[[C[3][0]+80,C[3][1]],'🇦🇹','Autriche','Tu entres en Autriche !'],[[C[5][0]-60,C[5][1]],'🇸🇰','Slovaquie','Tu entres en Slovaquie !'],
     [[C[6][0],C[6][1]],'🇭🇺','Hongrie','Tu entres en Hongrie !'],[[C[8][0],C[8][1]],'🇭🇷','Croatie','Tu longes la Croatie !'],[[C[9][0]-80,C[9][1]],'🇷🇸','Serbie','Tu entres en Serbie !'],
@@ -48,4 +47,5 @@ const def=makeRiver({seed:1862,ctrl:C,
     {const[x,z]=side(tO(15),1,80);R.mov.push(K.flock(x,30,z,70,20,{col:0xffffff,scale:3.6,sound:'gull'}))}
     R.boats(tO(1),1,16,R.barge(0x8a3a3a),{speed:.0014,scale:1.4});
     K.addMerged(P)}});
+def.monture='barque';
 export default def;
