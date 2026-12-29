@@ -17,7 +17,7 @@ export function makeVoyage(cfg){const HW=(cfg.w||70)/2;const C=cfg.ctrl;let ct=n
     const e=Math.max(-lat-o[0],lat-o[1])+(Math.min(o[0],o[1])>0?wob:0);let h;
     if(e<=0)h=Math.max(-14,-1+e*.14);
     else{const out=Math.max(0,a-HW),k=sm(e/160)*sm(out/200);h=(s.y+1.4+Math.min(out*.05,6))*sm(e/45);
-      const n=v.nz(x,z);h+=(cfg.hill?cfg.hill(s.t):10)*n*k;const m=cfg.mount?cfg.mount(s.t):0;
+      const n=v.nz(x,z);h+=(cfg.hill?cfg.hill(s.t):10)*n*k;const du=cfg.dune?cfg.dune(s.t):0;if(du>0){const w=x*.021+z*.013+Math.sin(z*.012)*1.6,q=w/Math.PI-Math.floor(w/Math.PI);h+=du*(q<.7?sm(q/.7):sm((1-q)/.3))*sm(out/90)*(.4+n)}const m=cfg.mount?cfg.mount(s.t):0;
       if(m>0){const r=1-Math.abs(v.nz(x*1.9+300,z*1.9-200)*2-1);h+=m*(Math.pow(v.nz(x*1.3-90,z*1.3+170),1.3)*.75+r*r*.45)*sm(e/160)*sm(out/(cfg.valley||170))}}
     for(const q of cfg.isles||[]){const d=q[2]*(1+(v.nz(x*2+q[0],z*2)-.5)*.35)-Math.hypot(x-q[0],z-q[1]);if(d>-60){const hi=d<0?-1+d*.14:Math.min(d*.25,3)+q[3]*sm(d/q[2])*(.65+.5*v.nz(x*2.3,z*2.3));h=Math.max(h,hi)}}
     for(const[t,w]of cfg.cross||[]){const c=v.at(t),u=Math.abs((x-c.x)*c.dx+(z-c.z)*c.dz+Math.sin(((z-c.z)*c.dx-(x-c.x)*c.dz)*.006)*60);if(u<w/2+60&&Math.hypot(x-c.x,z-c.z)<1300)h=Math.min(h,u<w/2?-5:-5+(h+5)*sm((u-w/2)/60))}
@@ -42,9 +42,10 @@ const MOODS={
   snow:{zen:[.55,.66,.82],hor:[.88,.92,.98],low:[.85,.9,.96],fog:0xdfe8f2,fogN:90,fogF:620,sunI:1.9,hemi:0xf0f6ff},
   storm:{zen:[.12,.16,.26],hor:[.38,.43,.52],low:[.2,.27,.36],fog:0x59657a,fogN:70,fogF:560,sunI:.8,sunCol:0xcdd8ee,hemi:0xa8b8d0},
   sand:{zen:[.78,.58,.34],hor:[.92,.74,.48],low:[.85,.66,.4],fog:0xddb37a,fogN:40,fogF:420,sunI:1.6,hemi:0xffe2b0},
+  dusk:{zen:[.2,.26,.55],hor:[1,.66,.42],low:[.8,.55,.45],fog:0xe0a884,fogN:180,fogF:950,sunI:2.4,sunCol:0xffb878,hemi:0xf0c8c0},
   night:{zen:[.05,.07,.2],hor:[.25,.24,.45],low:[.1,.13,.3],fog:0x303a63,fogN:120,fogF:800,sunI:.9,sunCol:0xbfd0ff,hemi:0x8a9bd8}};
 let flash=0;
-function weather(kind,k,live,p,V,dt){if(dt<=0||kind==='night')return;const T=p.constructor,r=Math.random,n=kind==='storm'?3:4;
+function weather(kind,k,live,p,V,dt){if(dt<=0||kind==='night'||kind==='dusk')return;const T=p.constructor,r=Math.random,n=kind==='storm'?3:4;
   for(let i=0;i<n;i++){if(r()>k)continue;const f=live.player.speed||30,s=V.S[V.near(p.x,p.z)[0]];
     const pos=new T(p.x+s.dx*(15+r()*55)+(r()-.5)*60,p.y+(r()-.2)*30,p.z+s.dz*(15+r()*55)+(r()-.5)*60);
     if(kind==='snow')live.emit(pos,new T((r()-.5)*8,-7-r()*5,(r()-.5)*8),1.6,.7+r()*.7,0xffffff,.1);
