@@ -42,7 +42,7 @@ export function makeRiver(cfg){
   for(let k=8;k>=1;k--){const s=at(k/9);cp.push([s.x+(-s.dz)*2600,520,s.z+s.dx*2600])}
   cp.push([s0.x-dir0[0]*1600+lat[0]*600,cp[0][1]+40,s0.z-dir0[1]*1600+lat[1]*600]);cp.push([s0.x-dir0[0]*700,cp[0][1],s0.z-dir0[1]*700]);cp.push([s0.x-dir0[0]*300,cp[0][1],s0.z-dir0[1]*300]);
   const P=(t)=>{const s=at(t);return[s.x,s.z]};const TT=v=>Array.isArray(v)?near(v[0],v[1])[0]/(N-1):v;
-  const def={laps:1,ocean:true,oceanY:0,atmos:cfg.atmos,cp,finIdx,tight:(cfg.tight||[]).map(([t,r])=>{const s=at(t);return{p:[s.x,s.y+18,s.z],r}}),
+  const def={ctrl:cfg.ctrl,laps:1,ocean:true,oceanY:0,atmos:cfg.atmos,cp,finIdx,tight:(cfg.tight||[]).map(([t,r])=>{const s=at(t);return{p:[s.x,s.y+18,s.z],r}}),
     countries:(cfg.countries||[]).map(([t,...r])=>[...P(TT(t)),...r]),places:(cfg.places||[]).map(([t,...r])=>[...P(TT(t)),...r]),finishSay:cfg.finishSay,
     tick(t,dt,live){if(this._crowds&&live)for(const c of this._crowds)c&&c.update(t,live);if(this._mov)for(const m of this._mov)m.update(t,live);if(cfg.tick)cfg.tick.call(this,t,dt,live)},
     async build(W,ctx){const K=makeKit(ctx,cfg.seed||7),T=K.T;

@@ -57,6 +57,10 @@ Rien ne doit rester sur le chemin (13 unités de chaque côté) : le petit déco
 
 Un seul monde est ouvert au départ (Îles). Les autres s'ouvrent un par un avec les étoiles ; le menu montre les mondes gagnés et le prochain de chaque famille, les suivants restent une surprise.
 
+## La carte des voyages
+
+Dans les 18 voyages qui suivent une vraie route, la petite carte montre les pays d'aujourd'hui, les mers et le trajet ; en touchant la carte (ou en pause), on voit le voyage entier. Le dessin est dans `circuits/carte.js`, les données dans `circuits/cartes/<id>.js`. Elles sont fabriquées par `outils/cartes.cjs` à partir de Natural Earth (domaine public), avec le tracé des frontières « vu de France » et les noms en français. Pour corriger un trajet, changer ses points (numéro du point du circuit, longitude, latitude) dans cet outil puis le relancer.
+
 ## Ajouter un circuit
 
 Créer `circuits/mon-circuit.js` qui exporte `{laps, cp, tight, build(W, ctx), tick(t)}` (voir `circuits/paris.js`, ou `circuits/kit.js` pour les outils partagés), puis l'ajouter à la liste `CIRCUITS` dans `index.html`.

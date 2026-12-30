@@ -114,7 +114,7 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
 #mic{width:70px;height:70px;border-radius:50%;background:#efe6ff;font-size:32px;box-shadow:0 5px 0 #d3c3e8}
 #mic.on{background:var(--pink);animation:pulse 1s infinite}
 #qhear{font:700 22px Andika,sans-serif;color:#7a6aa0;min-height:1.3em;text-align:left}
-@media (max-width:620px){#qopts{grid-template-columns:repeat(2,minmax(0,1fr))}#map{width:96px;height:96px}#pos{font-size:44px}}
+@media (max-width:620px){#qopts{grid-template-columns:repeat(2,minmax(0,1fr))}#hud:not(.geo) #map{width:96px;height:96px}#pos{font-size:44px}}
 #menu{position:fixed;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,2vh,18px);padding:16px;overflow-y:auto;background:linear-gradient(rgba(255,255,255,0) 40%,rgba(43,35,80,.28))}
 .title{text-align:center}
 .title h1{margin:0;font:700 clamp(46px,9vw,96px)/1 Fredoka,sans-serif;color:#fff;-webkit-text-stroke:3px var(--plum);text-shadow:0 8px 0 var(--plum),0 16px 30px rgba(60,20,110,.35);text-wrap:balance}
@@ -214,6 +214,8 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
 #posture button{margin-top:14px;font:600 17px Andika,sans-serif;color:#7a6aa0;background:none;text-decoration:underline}
 @media (orientation:portrait) and (pointer:coarse){#rotate{display:grid}}
 .ov{position:fixed;inset:0;z-index:10;display:grid;place-items:center;background:rgba(43,35,80,.38);padding:12px;overflow-y:auto}
+#hud.geo{--mp:clamp(128px,20vw,220px)}#hud.geo #map{width:var(--mp);height:var(--mp);background:#a6def6;border:4px solid #fffaf0;box-sizing:border-box;pointer-events:auto;cursor:pointer}#hud.geo #part{top:calc(max(12px,env(safe-area-inset-top)) + var(--mp) + 10px);width:var(--mp);box-sizing:border-box}#hud.geo #shieldB{top:calc(var(--mp) + 66px)!important}
+#pmap{display:none;margin:4px auto 14px;border-radius:22px;box-shadow:0 0 0 4px #fffaf0,0 6px 16px rgba(40,20,80,.25)}#pause.geo .rcard{width:auto;max-width:96vw;padding:12px 18px 18px}#pause.geo .ricon{display:none}#pause.geo h2{margin:0 0 6px}
 .rcard{background:var(--paper);border-radius:40px;padding:22px 26px 26px;width:min(600px,100%);text-align:center;box-shadow:0 10px 0 #e3d3b0,0 30px 70px rgba(40,20,80,.45);animation:pop .55s cubic-bezier(.2,1.5,.4,1);position:relative;overflow:hidden}
 .rays{position:absolute;left:50%;top:90px;width:700px;height:700px;margin:-350px 0 0 -350px;background:repeating-conic-gradient(rgba(255,201,60,.28) 0 12deg,transparent 12deg 24deg);animation:spin 14s linear infinite;pointer-events:none}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -300,7 +302,7 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
 </div>
 <div id="flash"></div>
 <div id="gq" class="hide"><b></b><small></small></div>
-<div id="pause" class="ov hide"><div class="rcard"><div class="ricon">⏸</div><h2>Pause</h2><div class="rbtns"><button class="btn main" id="resume">Continuer</button><button class="btn" id="quit">Menu</button></div></div></div>
+<div id="pause" class="ov hide"><div class="rcard"><div class="ricon">⏸</div><h2>Pause</h2><canvas id="pmap"></canvas><div class="rbtns"><button class="btn main" id="resume">Continuer</button><button class="btn" id="quit">Menu</button></div></div></div>
 <div id="end" class="ov hide"><div class="rcard"><div class="rays"></div><div class="ricon" id="eIcon">🏆</div><h2 id="eTitle">Bravo !</h2>
   <div class="rank" id="eRank"></div><div class="estars" id="eStars"></div><div class="stats" id="eStats"></div><div class="newc" id="eNew"></div><div class="rev" id="eRev"></div>
   <div class="rbtns"><button class="btn main" id="again">Rejouer</button><button class="btn" id="toMenu">Menu</button></div></div></div>
@@ -715,7 +717,7 @@ function loadProg(p){const b=document.getElementById('lbar');if(b)b.style.width=
 async function loadCircuit(id){if(!MONTURES)({MONTURES,monture}=await import('./circuits/montures.js'));const c=CIRCUITS.find(x=>x.id===id)||CIRCUITS[0];if(CIRCUIT===c)return c;
   if(c.src&&!c.mod){loadProg(.1);c.mod=(await import('./'+c.src)).default}
   loadProg(.35);await CTX.step(.35);
-  clearWorld();EVD=EVENEMENTS[c.id]||null;const def=c.mod||c;installer(def.monture||c.monture,def);setTrack(def.cp||c.cp,def.tight,def.finIdx);LAPS=FIN_S?1:(def.laps||c.laps||3);GEO.init(def);ocean.visible=!!(def.ocean??c.ocean);ocean.position.y=def.oceanY??-95;setAtmos(def.atmos||null);
+  clearWorld();EVD=EVENEMENTS[c.id]||null;const def=c.mod||c;installer(def.monture||c.monture,def);setTrack(def.cp||c.cp,def.tight,def.finIdx);LAPS=FIN_S?1:(def.laps||c.laps||3);GEO.init(def);CARTE=await(await import('./circuits/carte.js')).chargerCarte(c.id);if(CARTE)CARTE.caler(def.ctrl.map(q=>Math.min(1,GEO.s2(q[0],q[1])/FIN_S)),GEO.c.map(q=>[q.s/FIN_S,[...q.flag].map(a=>String.fromCharCode(a.codePointAt(0)-0x1f1e6+65)).join('')]));$('hud').classList.toggle('geo',!!CARTE);ocean.visible=!!(def.ocean??c.ocean);ocean.position.y=def.oceanY??-95;setAtmos(def.atmos||null);
   ocean.position.x=ocean.position.z=0;moodK=0;moodA=null;await (def.build||c.build)(CTX.W===world?world:world,CTX);setAtmos(def.atmos||null);c.tick=def.tick?def.tick.bind(def):null;CIRCUIT=c;degager(def);dynLoad();loadProg(1);return c}
 {const c=CIRCUITS[0];EVD=EVENEMENTS.iles;setTrack(c.cp);LAPS=c.laps;buildIles(world);CIRCUIT=c}
 
@@ -1177,12 +1179,17 @@ const ORD=n=>n===1?'er':'e';
 function big(t,fire){const b=$('big');b.textContent=t;b.className='';void b.offsetWidth;b.className='go'+(fire?' fire':'')}
 let toastT=0;function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');toastT=2.2}
 function pips(){const e=$('pips');let h='';for(let i=0;i<PER_Q;i++)h+=`<i class="pip${i<player.cnt?' on':''}"></i>`;e.innerHTML=h+'<span class="pipx">❓</span>'}
-const mapC=$('map'),mx=mapC.getContext('2d');let mapBg=null,mapT;
+const mapC=$('map'),mx=mapC.getContext('2d');let mapBg=null,mapT,mapN=0;
 function buildMap(){let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;SP.forEach((p,i)=>{if(i>FIN_I)return;x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);z0=Math.min(z0,p.z);z1=Math.max(z1,p.z)});const sc=232/Math.max(x1-x0,z1-z0);mapT=p=>[24+(p.x-x0)*sc+(232-(x1-x0)*sc)/2,24+(p.z-z0)*sc+(232-(z1-z0)*sc)/2];
   mapDirty=false;mapBg=document.createElement('canvas');mapBg.width=mapBg.height=280;const g=mapBg.getContext('2d');g.lineJoin='round';g.beginPath();SP.forEach((p,i)=>{if(i>FIN_I)return;const[a,b]=mapT(p);i?g.lineTo(a,b):g.moveTo(a,b)});if(!FIN_S)g.closePath();g.strokeStyle='rgba(43,35,80,.35)';g.lineWidth=20;g.stroke();g.strokeStyle='#fffaf0';g.lineWidth=10;g.stroke();const[a,b]=mapT(SP[0]);g.fillStyle='#2b2350';g.fillRect(a-3,b-14,6,28)}
 
 const tv=new THREE.Vector3(),tv2=new THREE.Vector3();
-function drawMap(){if(mapDirty)buildMap();mx.clearRect(0,0,280,280);mx.drawImage(mapBg,0,0);for(const r of[...racers].sort((a,b)=>a.isP-b.isP)){frame(Math.max(0,r.dist));const[a,b]=mapT(F.P);mx.beginPath();mx.arc(a,b,r.isP?15:11,0,7);mx.fillStyle=r.d.css;mx.fill();mx.lineWidth=r.isP?6:3;mx.strokeStyle=r.isP?'#fff':'#2b2350';mx.stroke()}}
+function drawMap(){if(CARTE&&player){if(mapC.width!==400)mapC.width=mapC.height=400;const n=performance.now();if(n-mapN<45)return;mapN=n;const u=r=>Math.max(0,Math.min(1,r.dist/FIN_S));CARTE.mini(mx,mapC.clientWidth,u(player),player.d.css,racers.filter(r=>r!==player).map(r=>[u(r),r.d.css]),n);return}
+  if(mapC.width!==280){mapC.width=mapC.height=280}if(mapDirty)buildMap();mx.clearRect(0,0,280,280);mx.drawImage(mapBg,0,0);for(const r of[...racers].sort((a,b)=>a.isP-b.isP)){frame(Math.max(0,r.dist));const[a,b]=mapT(F.P);mx.beginPath();mx.arc(a,b,r.isP?15:11,0,7);mx.fillStyle=r.d.css;mx.fill();mx.lineWidth=r.isP?6:3;mx.strokeStyle=r.isP?'#fff':'#2b2350';mx.stroke()}}
+/* pendant la pause, la carte du voyage entier */
+let CARTE=null;const carteP=()=>{const c=$('pmap');c.style.display=CARTE&&player?'block':'none';$('pause').classList.toggle('geo',!!(CARTE&&player));if(CARTE&&player)CARTE.grande(c,Math.min(innerWidth*.86,900),innerHeight*.56,Math.max(0,Math.min(1,player.dist/FIN_S)),player.d.css)};
+new MutationObserver(()=>{if(!$('pause').classList.contains('hide'))carteP()}).observe($('pause'),{attributes:true,attributeFilter:['class']});addEventListener('resize',()=>{if(!$('pause').classList.contains('hide'))carteP()});
+for(const e of['pointerdown','touchstart','mousedown'])mapC.addEventListener(e,v=>v.stopPropagation(),{passive:true});mapC.addEventListener('click',()=>{if(CARTE)$('bPause').click()});
 let lastRank=0;
 function lapTxt(){if(FIN_S){const c=GEO.cur>=0?GEO.c[GEO.cur]:null;return `${c?c.flag+' ':''}${SET.name} · ${Math.round(100*clamp(player.dist/FIN_S,0,1))} % du voyage`}return `${SET.name} · Tour ${Math.min(LAPS,player.lap+1)} / ${LAPS}`}
 function partUI(pop){const q=CIRCUIT&&CIRCUIT.mod&&CIRCUIT.mod.partner,b=$('part');b.style.display=q?'block':'none';if(!q)return;b.textContent=`${q.ic} ${q.txt(GOOD)}`;if(pop){b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}}
@@ -1563,7 +1570,7 @@ function renderParents(){const ceil=CEIL[AGE],unl=unlocked().length;const st=stu
     if(b.dataset.reset){if(b.dataset.reset==='1'){b.dataset.reset='2';b.textContent='Sûr ? Toucher encore';return}PROG={};TO={};relearn=[];store.set('prog',PROG);store.set('to',TO);renderParents()}}}
 $('bParents').onclick=openGate;
 
-window.__race={get MT(){return MT},get SOL(){return SOL},auSol,world,worldAt,SP,set good(v){GOOD=v;partUI(true)},DYN,EVT,CV,get TRES(){return TRES},openCarnet,goto(f){const s=f*(FIN_S||L);let i=rings.findIndex(q=>q.s>s);if(i<0)i=rings.length-1;for(const r of racers){r.dist=s+(r.isP?0:R()*50-60);r.ri=rings.findIndex(q=>q.s>r.dist);if(r.ri<0)r.ri=0}player.cnt=0;lastQuizT=raceT;camInit=false},info:()=>({calls:renderer.info.render.calls,tris:renderer.info.render.triangles}),get state(){return state},get Q(){return Q},get GT(){return GT},get FIN(){return FIN_S},get L(){return L},startQuiz,GEO,CH,animalize,transform,ANIMALS,SW,deflect,launchFire,setMorph,giveItem,useItem,fireballs,BOXES,get EGG(){return EGG},set EGG(v){EGG=v},hatchEgg,PORT,teleport(x,y,z){const s=nearestS(new THREE.Vector3(x,y,z));for(const r of racers){const lap=Math.floor(Math.max(0,r.dist)/L);r.dist=lap*L+s+(r.isP?0:120+R()*60);r.lapBase=lap*L;r.ri=rings.findIndex(q=>q.s>s);if(r.ri<0){r.ri=0;r.lapBase+=L}}camInit=false},loadCircuit,ensureCircuit,get CIRCUIT(){return CIRCUIT},CIRCUITS,DRAG,get STARS(){return STARS},set STARS(v){STARS=v},POS,tilt,tiltInput,get SENS(){return SENS},set SENS(v){SENS=v},setCtrl(c){SET.ctrl=c},postureTick,onOri,get player(){return player},get racers(){return racers},get Q(){return Q},answer,rings,get stats(){return stats},startRace,pickFact,record,unlocked,get PROG(){return PROG},CONCEPTS,setAge(a){AGE=a},renderParents,frNums};
+window.__race={get CARTE(){return CARTE},GEO,get MT(){return MT},get SOL(){return SOL},auSol,world,worldAt,SP,set good(v){GOOD=v;partUI(true)},DYN,EVT,CV,get TRES(){return TRES},openCarnet,goto(f){const s=f*(FIN_S||L);let i=rings.findIndex(q=>q.s>s);if(i<0)i=rings.length-1;for(const r of racers){r.dist=s+(r.isP?0:R()*50-60);r.ri=rings.findIndex(q=>q.s>r.dist);if(r.ri<0)r.ri=0}player.cnt=0;lastQuizT=raceT;camInit=false},info:()=>({calls:renderer.info.render.calls,tris:renderer.info.render.triangles}),get state(){return state},get Q(){return Q},get GT(){return GT},get FIN(){return FIN_S},get L(){return L},startQuiz,GEO,CH,animalize,transform,ANIMALS,SW,deflect,launchFire,setMorph,giveItem,useItem,fireballs,BOXES,get EGG(){return EGG},set EGG(v){EGG=v},hatchEgg,PORT,teleport(x,y,z){const s=nearestS(new THREE.Vector3(x,y,z));for(const r of racers){const lap=Math.floor(Math.max(0,r.dist)/L);r.dist=lap*L+s+(r.isP?0:120+R()*60);r.lapBase=lap*L;r.ri=rings.findIndex(q=>q.s>s);if(r.ri<0){r.ri=0;r.lapBase+=L}}camInit=false},loadCircuit,ensureCircuit,get CIRCUIT(){return CIRCUIT},CIRCUITS,DRAG,get STARS(){return STARS},set STARS(v){STARS=v},POS,tilt,tiltInput,get SENS(){return SENS},set SENS(v){SENS=v},setCtrl(c){SET.ctrl=c},postureTick,onOri,get player(){return player},get racers(){return racers},get Q(){return Q},answer,rings,get stats(){return stats},startRace,pickFact,record,unlocked,get PROG(){return PROG},CONCEPTS,setAge(a){AGE=a},renderParents,frNums};
 try{makePortraits()}catch(e){console.error(e)}makeRacers();refreshMenu();requestAnimationFrame(loop);
 }
 </script>
