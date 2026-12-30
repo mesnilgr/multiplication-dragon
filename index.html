@@ -215,7 +215,7 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
 @media (orientation:portrait) and (pointer:coarse){#rotate{display:grid}}
 .ov{position:fixed;inset:0;z-index:10;display:grid;place-items:center;background:rgba(43,35,80,.38);padding:12px;overflow-y:auto}
 #hud.geo{--mp:clamp(128px,20vw,220px)}#hud.geo #map{width:var(--mp);height:var(--mp);background:#a6def6;border:4px solid #fffaf0;box-sizing:border-box;pointer-events:auto;cursor:pointer}#hud.geo #part{top:calc(max(12px,env(safe-area-inset-top)) + var(--mp) + 10px);width:var(--mp);box-sizing:border-box}#hud.geo #shieldB{top:calc(var(--mp) + 66px)!important}
-#pmap{display:none;margin:4px auto 14px;border-radius:22px;box-shadow:0 0 0 4px #fffaf0,0 6px 16px rgba(40,20,80,.25)}#pause.geo .rcard{width:auto;max-width:96vw;padding:12px 18px 18px}#pause.geo .ricon{display:none}#pause.geo h2{margin:0 0 6px}
+#pleg{display:none;font:600 16px Fredoka,sans-serif;color:#6a5a90;margin:-4px 0 10px}#pleg i{display:inline-block;width:30px;height:4px;border-radius:2px;background:#e0001b;vertical-align:middle}#pmap{display:none;margin:4px auto 14px;border-radius:22px;box-shadow:0 0 0 4px #fffaf0,0 6px 16px rgba(40,20,80,.25)}#pause.geo .rcard{width:auto;max-width:96vw;padding:12px 18px 18px}#pause.geo .ricon{display:none}#pause.geo h2{margin:0 0 6px}
 .rcard{background:var(--paper);border-radius:40px;padding:22px 26px 26px;width:min(600px,100%);text-align:center;box-shadow:0 10px 0 #e3d3b0,0 30px 70px rgba(40,20,80,.45);animation:pop .55s cubic-bezier(.2,1.5,.4,1);position:relative;overflow:hidden}
 .rays{position:absolute;left:50%;top:90px;width:700px;height:700px;margin:-350px 0 0 -350px;background:repeating-conic-gradient(rgba(255,201,60,.28) 0 12deg,transparent 12deg 24deg);animation:spin 14s linear infinite;pointer-events:none}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -302,7 +302,7 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
 </div>
 <div id="flash"></div>
 <div id="gq" class="hide"><b></b><small></small></div>
-<div id="pause" class="ov hide"><div class="rcard"><div class="ricon">⏸</div><h2>Pause</h2><canvas id="pmap"></canvas><div class="rbtns"><button class="btn main" id="resume">Continuer</button><button class="btn" id="quit">Menu</button></div></div></div>
+<div id="pause" class="ov hide"><div class="rcard"><div class="ricon">⏸</div><h2>Pause</h2><canvas id="pmap"></canvas><div id="pleg"><i></i> frontière disputée</div><div class="rbtns"><button class="btn main" id="resume">Continuer</button><button class="btn" id="quit">Menu</button></div></div></div>
 <div id="end" class="ov hide"><div class="rcard"><div class="rays"></div><div class="ricon" id="eIcon">🏆</div><h2 id="eTitle">Bravo !</h2>
   <div class="rank" id="eRank"></div><div class="estars" id="eStars"></div><div class="stats" id="eStats"></div><div class="newc" id="eNew"></div><div class="rev" id="eRev"></div>
   <div class="rbtns"><button class="btn main" id="again">Rejouer</button><button class="btn" id="toMenu">Menu</button></div></div></div>
@@ -509,9 +509,19 @@ cough(){tone(180,.12,'triangle',.18,120);setTimeout(()=>tone(160,.14,'triangle',
 let frVoice=null;
 function pickVoice(){if(!window.speechSynthesis)return;const vs=speechSynthesis.getVoices();frVoice=vs.find(v=>/fr[-_]FR/i.test(v.lang)&&/Amélie|Audrey|Thomas|Marie|Google/i.test(v.name))||vs.find(v=>/fr[-_]FR/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null}
 if(window.speechSynthesis){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
-function speak(t,onend,rate=1.02){let done=false;const fin=()=>{if(!done){done=true;onend&&onend()}};
-  if(!window.speechSynthesis){setTimeout(fin,300);return}
-  try{speechSynthesis.cancel();t=String(t).replace(/(\d) plus /g,'$1 plusse ');const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';if(frVoice)u.voice=frVoice;u.rate=rate;u.pitch=1.1;u.onend=fin;u.onerror=fin;speechSynthesis.speak(u);setTimeout(fin,600+t.length*75)}catch(e){fin()}}
+/* La voix : une phrase commencée va jusqu'au bout. k : 'recit' (pays, lieux, trésors, arrivée) attend son tour ;
+   'calc' (question, correction) attend la fin d'un récit et ne remplace qu'un autre calcul ; sans k, un petit mot passe s'il y a la place. Au menu, un nouveau choix coupe l'ancien. */
+const VOIX={cur:null,q:[],n:0,libre(){return !this.cur&&!this.q.length},recit(){return !!(this.cur&&this.cur.k!=='calc')||this.q.some(o=>o.k!=='calc')},
+  stop(){this.q.length=0;this.cur=null;this.n++;try{speechSynthesis.cancel()}catch(e){}},
+  dire(o){this.cur=o;const n=++this.n,t0=performance.now(),est=900+o.t.length*90;let fait=false;const fin=()=>{if(fait)return;fait=true;if(this.n===n){this.cur=null;setTimeout(()=>this.suite(),120)}o.fin&&o.fin()};
+    const garde=()=>{if(fait||this.n!==n)return;let parle=false;try{parle=speechSynthesis.speaking}catch(e){}if(parle&&performance.now()-t0<est*2)setTimeout(garde,250);else fin()};
+    if(!window.speechSynthesis){setTimeout(fin,300);return}
+    try{const u=new SpeechSynthesisUtterance(o.t.replace(/(\d) plus /g,'$1 plusse '));u.lang='fr-FR';if(frVoice)u.voice=frVoice;u.rate=o.rate;u.pitch=1.1;u.onend=fin;u.onerror=fin;o.u=u;speechSynthesis.speak(u);setTimeout(garde,est)}catch(e){fin()}},
+  suite(){if(this.cur)return;const now=performance.now();while(this.q.length){const o=this.q.shift();if(now<o.exp){this.dire(o);return}o.fin&&o.fin()}}};
+function speak(t,onend,rate=1.02,k){t=String(t);const menu=state==='menu';if(!k)k=menu?'menu':'mot';const o={t,k,rate,fin:onend,exp:k==='mot'?performance.now()+2500:Infinity};
+  if(menu)VOIX.stop();if(VOIX.libre()){VOIX.dire(o);return}
+  if(k==='calc'){VOIX.q=VOIX.q.filter(x=>x.k!=='calc');if(VOIX.cur&&VOIX.cur.k==='calc'){VOIX.n++;VOIX.cur=null;try{speechSynthesis.cancel()}catch(e){}VOIX.dire(o)}else VOIX.q.unshift(o);return}
+  if(k==='mot'&&VOIX.q.length){onend&&onend();return}VOIX.q.push(o)}
 
 /* ---------- Rendu ---------- */
 const canvas=$('c');
@@ -965,7 +975,7 @@ function animalize(r,kind){const m=r.mesh;if(r.s0)m.scale.setScalar(r.s0);if(r.m
   for(let i=0;i<46;i++){tv.set((R()-.5)*16,(R()-.5)*16,(R()-.5)*16);emit(m.position,tv,.9,2.4,[0xff7ac0,0x7af6ff,0xfff27a,0xb59bff,0xffffff][i%5],2)}}
 function nextAnimal(r){const ks=Object.keys(ANIMALS).filter(k=>k!==r.animal);return ks[Math.floor(R()*ks.length)]}
 function transform(r){const k=nextAnimal(r);animalize(r,k);const a=ANIMALS[k];
-  if(r.isP){big(`Tu es ${a.name} ! ${a.ic}`,true);toast(`${a.ic} ${a.pw}`);speak(`Tu deviens ${a.name} ! ${a.pw}`);SFX.unlock();$('aniB').textContent=`${a.ic} ${a.pw}`;$('aniB').style.display='block'}}
+  if(r.isP){big(`Tu es ${a.name} ! ${a.ic}`,true);toast(`${a.ic} ${a.pw}`);speak(`Tu deviens ${a.name} ! ${a.pw}`,null,1.02,'recit');SFX.unlock();$('aniB').textContent=`${a.ic} ${a.pw}`;$('aniB').style.display='block'}}
 const TRANSFO=()=>SET.mode==='transfo'&&state!=='menu';let portal=null;
 function makePortal(){if(portal){scene.remove(portal);portal=null}if(SET.mode!=='transfo')return;const g=new THREE.Group();
   g.add(new THREE.Mesh(new THREE.TorusGeometry(15,1.3,10,48),new THREE.MeshBasicMaterial({color:0xff9be8})));const inner=new THREE.Mesh(new THREE.CircleGeometry(14,40),new THREE.MeshBasicMaterial({color:0xb59bff,transparent:true,opacity:.18,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,depthWrite:false}));g.add(inner);
@@ -1065,7 +1075,8 @@ function sayEq(){const t=Q.txt,a=fm(Q.ans),s=Q.f.s||'';
   if(!t.includes('='))return `${Q.f.say.replace(' ?','')}, ${a}`;
   return t.replace('?',a).replace(/ \+ /g,' plusse ').replace(/ − | - /g,' moins ').replace(/ × /g,' fois ').replace(/ ÷ /g,' divisé par ').replace(/\//g,' sur ').replace(/ = /g,' égal ').replace(/=/g,' égal ')}
 let lastQuizT=0;const QUIZ_MAX=15;window.__qlog=[];
-function startQuiz(){window.__qlog.push(Math.round(raceT));const gf=gateTurn();if(gf){startGate(gf);return}const f=pickFact();let txt=f.txt,say=f.say;
+let QDUE=false;/* une question est prête et attend que la voix ait fini */
+function startQuiz(){QDUE=false;window.__qlog.push(Math.round(raceT));const gf=gateTurn();if(gf){startGate(gf);return}const f=pickFact();let txt=f.txt,say=f.say;
   if(f.mul&&f.mul[0]!==f.mul[1]&&R()<.35){txt=`${f.mul[1]} × ${f.mul[0]} = ?`;say=`${f.mul[1]} fois ${f.mul[0]} ?`}
   Q={f,txt,ans:f.ans,t0:performance.now(),tries:0,done:false,shown:false,taps:[]};state='quiz';autoTries=0;
   const qq=$('qq');qq.innerHTML=txt.replace('?','<span id="qr">?</span>');qq.classList.toggle('long',txt.length>13);
@@ -1074,7 +1085,9 @@ function startQuiz(){window.__qlog.push(Math.round(raceT));const gf=gateTurn();i
   Q.stage='pad';Q.miss=0;Q.input='';Q.tFirst=null;Q.used=new Set();Q.dec=!Number.isInteger(f.ans);
   $('qmsg').textContent='';$('qopts').innerHTML='';buildPad();$('qpad').className='wait';
   $('qmicrow').classList.add('hide');$('qcard').classList.remove('out');$('quiz').classList.remove('hide');stick.id=null;stick.x=stick.y=0;stEl.classList.add('hide');
-  const q0=Q;SFX.q();speak(say,()=>revealOpts(q0,1600),1.02);setTimeout(()=>revealOpts(q0,0),5200)}
+  const q0=Q;SFX.q();speak(say,()=>revealOpts(q0,1600),1.02,'calc');secours(()=>revealOpts(q0,0),5200)}
+/* si la voix ne répond pas, on ouvre quand même les réponses ; mais jamais pendant qu'elle parle */
+function secours(f,ms){const t0=performance.now(),v=()=>{if(!VOIX.libre()&&performance.now()-t0<20000)setTimeout(v,300);else f()};setTimeout(v,ms)}
 /* Étapes : 1) clavier  2) QCM à 4 choix (après 1 raté)  3) QCM à 2 choix (après 2 ratés)  4) réponse montrée (après 4 ratés) */
 function buildPad(){const k=['1','2','3','4','5','6','⌫','7','8','9','0',Q.dec?',':'','✓'].filter(x=>x!=='');const pad=$('qpad');
   pad.style.gridTemplateColumns=`repeat(${Math.ceil(k.length/2)},minmax(0,1fr))`;
@@ -1097,32 +1110,32 @@ function tapSpam(){if(!Q||Q.done)return true;const now=performance.now();Q.taps=
   if(now<dizzyUntil)return true;
   if(!Q.shown){if(Q.taps.length>=3)dizzy();return true}
   if(Q.taps.length>=3){dizzy();return true}return false}
-function dizzy(){dizzyUntil=performance.now()+2000;if(player)player.dizzyUntil=dizzyUntil;Q&&(Q.taps=[]);const o=$('qopts');o.classList.add('dizzy');$('qmsg').textContent='😵‍💫 Oh là là, ton dragon a le tournis ! Écoute bien…';SFX.bad();speak('Oh là là ! Ton dragon a le tournis !');
+function dizzy(){dizzyUntil=performance.now()+2000;if(player)player.dizzyUntil=dizzyUntil;Q&&(Q.taps=[]);const o=$('qopts');o.classList.add('dizzy');$('qmsg').textContent='😵‍💫 Oh là là, ton dragon a le tournis ! Écoute bien…';SFX.bad();speak('Oh là là ! Ton dragon a le tournis !',null,1.02,'calc');
   [...o.children].forEach(b=>b.disabled=true);setTimeout(()=>{o.classList.remove('dizzy');if(Q&&!Q.done&&!Q.busy){[...o.children].forEach(b=>{if(!b.classList.contains('stone'))b.disabled=false});$('qmsg').textContent=''}},2000)}
 $('quiz').addEventListener('pointerdown',e=>{if(!e.target.closest('.opt')&&!e.target.closest('#qpad'))tapSpam()});
 /* récompense d'une bonne réponse (clavier, choix ou porte) : œuf, suivi, série, turbo */
-function gain(first,near){if(first){const was=eggReady();eggHeat(1);if(!was&&eggReady())setTimeout(()=>{toast('🥚 Crac ! Ton œuf va éclore à l’arrivée !');speak('Ton œuf va éclore à l’arrivée !')},900)}record(Q.f,first,Q.tFirst);stats.push({s:Q.f.s,sec:Q.tFirst,ok:first,miss:Q.miss,via:Q.stage});
+function gain(first,near){if(first){const was=eggReady();eggHeat(1);if(!was&&eggReady())setTimeout(()=>{toast('🥚 Crac ! Ton œuf va éclore à l’arrivée !');speak('Ton œuf va éclore à l’arrivée !',null,1.02,'recit')},900)}record(Q.f,first,Q.tFirst);stats.push({s:Q.f.s,sec:Q.tFirst,ok:first,miss:Q.miss,via:Q.stage});
     let tier;if(first){qStreak++;tier=TIERS[qStreak>=3?0:qStreak===2?1:2];const qs=qStreak;if(qs%5===3)setTimeout(()=>giveItem(player,SET.mode==='chase'?(qs%10===3?'eagle':'cloud'):'fire','serie'),900);else if(qs%5===0)setTimeout(()=>giveItem(player,'shield','serie'),900)}else{qStreak=0;tier=near?TIERS[2]:TIER_SMALL}return tier}
 function answer(v,btn){if(!Q||Q.done||Q.busy)return;v=r3(v);const sec=(performance.now()-Q.t0)/1000;if(Q.tFirst==null)Q.tFirst=sec;
   if(!btn&&Q.stage!=='pad')btn=[...$('qopts').children].find(b=>+b.dataset.v===v);
   const before=unlocked().length;
   if(v===Q.ans){Q.done=true;stopListen();btn&&btn.classList.add('yes');const qr=$('qr');qr.textContent=fm(Q.ans);qr.className='ok';[...$('qpad').children].forEach(b=>b.disabled=true);
     const first=Q.miss===0;const tier=gain(first,Q.stage==='pad'||Q.stage==='mc4');
-    SFX.good();const eq=sayEq();speak(first&&qStreak>=3?`${eq} ! Super série !`:first?`${eq} !`:`${eq} ! Bravo !`);setTimeout(()=>endQuiz(tier),1700)}
+    SFX.good();const eq=sayEq();speak(first&&qStreak>=3?`${eq} ! Super série !`:first?`${eq} !`:`${eq} ! Bravo !`,null,1.02,'calc');setTimeout(()=>endQuiz(tier),1700)}
   else{Q.miss++;Q.used.add(v);SFX.bad();if(player)player.coughUntil=performance.now()+1100;setTimeout(()=>SFX.cough&&SFX.cough(),120);Q.busy=true;
     if(Q.stage==='pad'){$('qpad').classList.add('no');const qr=$('qr');qr.className='typing';qr.style.textDecoration='line-through'}
     else{btn&&btn.classList.add('stone');[...$('qopts').children].forEach(b=>b.disabled=true)}
     if(Q.miss>=5){Q.done=true;stopListen();record(Q.f,false,Q.tFirst);stats.push({s:Q.f.s,sec:Q.tFirst,ok:false,miss:Q.miss,via:'shown'});qStreak=0;
       setTimeout(()=>{if(!Q)return;const good=[...$('qopts').children].find(b=>+b.dataset.v===Q.ans);good&&good.classList.add('glow');const qr=$('qr');qr.style.textDecoration='';qr.textContent=fm(Q.ans);qr.className='ok';$('qmsg').textContent='Voilà la réponse. Tu la retrouveras bientôt !';
-        speak(`${sayEq()}. On continue !`);setTimeout(()=>endQuiz(null),3600)},900)}
+        speak(`${sayEq()}. On continue !`,null,1.02,'calc');setTimeout(()=>endQuiz(null),3600)},900)}
     else if(Q.miss<3){const left=3-Q.miss;$('qmsg').textContent=left===2?'Pas tout à fait… Respire et réessaie !':'Dernier essai au clavier, prends ton temps !';
-      speak(left===2?'Pas tout à fait. Réessaie !':'Dernier essai au clavier !');
+      speak(left===2?'Pas tout à fait. Réessaie !':'Dernier essai au clavier !',null,1.02,'calc');
       const q0=Q;setTimeout(()=>Q===q0&&$('qpad').classList.add('rest'),500);setTimeout(()=>{if(Q!==q0||Q.done)return;const qr=$('qr');qr.style.textDecoration='';Q.input='';Q.busy=false;$('qpad').className='';setQr()},2600)}
     else{const next=Q.miss===3?4:2;$('qmsg').textContent=Q.miss===3?'Presque ! Respire… et choisis la bonne réponse 👇':'Encore un essai : plus que deux choix !';
-      speak(Q.miss===3?'Choisis parmi ces réponses.':'Plus que deux choix !');
+      speak(Q.miss===3?'Choisis parmi ces réponses.':'Plus que deux choix !',null,1.02,'calc');
       const q0=Q;setTimeout(()=>{if(Q!==q0||Q.done)return;const qr=$('qr');qr.style.textDecoration='';Q.stage=next===4?'mc4':'mc2';Q.busy=false;$('qpad').className='hide';setQr();showChoices(next)},2600)}}
   conceptCheck(before)}
-function conceptCheck(before){const after=unlocked();if(after.length>before){const c=after[after.length-1];newConcepts.push(c.name);setTimeout(()=>{toast(`🎉 Nouveau : ${c.name} !`);SFX.unlock();speak(`Bravo ! Nouvelle étape : ${c.name} !`)},1400)}}
+function conceptCheck(before){const after=unlocked();if(after.length>before){const c=after[after.length-1];newConcepts.push(c.name);setTimeout(()=>{toast(`🎉 Nouveau : ${c.name} !`);SFX.unlock();speak(`Bravo ! Nouvelle étape : ${c.name} !`,null,1.02,'recit')},1400)}}
 /* ---------- Portes-réponses : trois portes, on vole dans la bonne ---------- */
 let ANSM=store.get('ansm','mix'),GT=null;
 /* en mode « mélange », les portes servent aux calculs déjà vus : un hasard heureux ne valide pas une notion toute neuve */
@@ -1140,8 +1153,8 @@ function startGate(f){clearGate();const before=unlocked().length;let txt=f.txt,s
     const tm=new THREE.MeshStandardMaterial({color:[0x9b5de5,0x2cb4e8,0xff7f50][i],emissive:[0x9b5de5,0x2cb4e8,0xff7f50][i],emissiveIntensity:.35,roughness:.35});const lm=new THREE.MeshBasicMaterial({map:gateLabel(fm(v)),transparent:true,fog:false});
     const fl=new THREE.Mesh(gFill,new THREE.MeshBasicMaterial({color:0x5dff8f,side:THREE.DoubleSide,fog:false}));fl.position.z=.7;fl.visible=false;const dk=new THREE.Mesh(gDisk,lm);dk.position.z=.3;o.add(new THREE.Mesh(gTorus,tm),dk,fl);o.scale.setScalar(.01);g.add(o);return{o,v,tm,lm,dk,fl,x:GPOS[i][0],y:GPOS[i][1],stone:false}})};scene.add(g);
   const b=$('gq').children[0];b.innerHTML=txt.replace('?','<i>?</i>');b.classList.toggle('long',txt.length>12);$('gq').children[1].textContent='Passe dans la bonne porte ! Prends ton temps.';$('gq').classList.remove('hide');$('posBox').style.visibility='hidden';$('geo').classList.remove('on');$('hint').classList.add('hide');
-  stick.id=null;stick.x=stick.y=0;stEl.classList.add('hide');const q0=Q;SFX.q();speak(say,()=>gateOpen(q0),1.02);setTimeout(()=>gateOpen(q0),3200)}
-function gateOpen(q){if(Q!==q||q.shown)return;q.shown=true;q.t0=performance.now();if(!store.get('gateHint',false)){store.set('gateHint',true);speak('Trois portes ! Vole dans celle qui a la bonne réponse.')}}
+  stick.id=null;stick.x=stick.y=0;stEl.classList.add('hide');const q0=Q;SFX.q();speak(say,()=>gateOpen(q0),1.02,'calc');secours(()=>gateOpen(q0),3200)}
+function gateOpen(q){if(Q!==q||q.shown)return;q.shown=true;q.t0=performance.now();if(!store.get('gateHint',false)){store.set('gateHint',true);speak('Trois portes ! Vole dans celle qui a la bonne réponse.',null,1.02,'recit')}}
 /* pendant la question, la course est arrêtée : seul ton dragon bouge, à gauche, à droite, en haut, en bas */
 function gateTick(dt){if(!GT)return;const p=player;
   if(GT.passing&&state!=='quiz'){if(p.dist>GT.s+6||state==='menu'||state==='end')clearGate();else GT.d.forEach(o=>{if(o.v!==GT.ok)o.o.scale.multiplyScalar(Math.exp(-dt*7))});return}
@@ -1160,10 +1173,10 @@ function gateTick(dt){if(!GT)return;const p=player;
   if(at>=0&&GT.hold>.7)gatePick(GT.d[at])}
 function gatePick(o){const sec=(performance.now()-Q.t0)/1000;if(Q.tFirst==null)Q.tFirst=sec;GT.hold=0;GT.at=-1;GT.auto=-1;o.fl.visible=false;const lab=$('gq').children;
   if(o.v===Q.ans){Q.done=true;const first=Q.miss===0,tier=gain(first,Q.miss<2);const qi=lab[0].querySelector('i');if(qi){qi.textContent=fm(Q.ans);qi.className='ok'}lab[1].textContent=first?'Bravo !':'Voilà, c’est la bonne porte !';o.tm.emissive.setHex(0x5dff8f);o.tm.color.setHex(0x5dff8f);o.tm.emissiveIntensity=1;
-    SFX.good();const eq=sayEq();speak(first&&qStreak>=3?`${eq} ! Super série !`:`${eq} !`);for(let i=0;i<50;i++){const a=i/50*6.28;tv.set(Math.cos(a)*9,Math.sin(a)*9,(R()-.5)*5).applyQuaternion(o.o.quaternion);emit(o.o.position,tv,.9,2,[0x5dff8f,0xffe27a,0xffffff][i%3],1.6)}
+    SFX.good();const eq=sayEq();speak(first&&qStreak>=3?`${eq} ! Super série !`:`${eq} !`,null,1.02,'calc');for(let i=0;i<50;i++){const a=i/50*6.28;tv.set(Math.cos(a)*9,Math.sin(a)*9,(R()-.5)*5).applyQuaternion(o.o.quaternion);emit(o.o.position,tv,.9,2,[0x5dff8f,0xffe27a,0xffffff][i%3],1.6)}
     const q0=Q;conceptCheck(Q.before);GT.ok=Q.ans;setTimeout(()=>{if(Q!==q0)return;GT&&(GT.passing=true);ringMesh.visible=true;if(boxMesh)boxMesh.visible=true;endQuiz(tier);setTimeout(()=>{if(!Q||!Q.gate){$('gq').classList.add('hide');$('posBox').style.visibility=''}},1100)},750)}
   else{Q.miss++;Q.used.add(o.v);o.stone=true;o.lm.map.dispose();o.lm.map=gateLabel(fm(o.v),true);o.tm.color.setHex(0x77718a);o.tm.emissive.setHex(0);Q.busy=true;SFX.bad();player.coughUntil=performance.now()+900;
-    const last=Q.miss>=2;lab[1].textContent=last?'Il reste une porte : c’est la bonne !':'Pas tout à fait… Essaie une autre porte !';speak(last?`Regarde : ${sayEq()}.`:'Pas tout à fait. Essaie une autre porte !');const q0=Q;setTimeout(()=>{if(Q===q0)Q.busy=false},last?1900:1300)}}
+    const last=Q.miss>=2;lab[1].textContent=last?'Il reste une porte : c’est la bonne !':'Pas tout à fait… Essaie une autre porte !';speak(last?`Regarde : ${sayEq()}.`:'Pas tout à fait. Essaie une autre porte !',null,1.02,'calc');const q0=Q;setTimeout(()=>{if(Q===q0)Q.busy=false},last?1900:1300)}}
 /* toucher une porte : le dragon y va tout seul */
 let gTap=null;canvas.addEventListener('pointerdown',e=>{gTap={x:e.clientX,y:e.clientY,t:performance.now()}});
 canvas.addEventListener('pointerup',e=>{if(!gTap||!GT||!Q||!Q.gate||!Q.shown||Q.busy||Q.done||performance.now()-gTap.t>450||Math.hypot(e.clientX-gTap.x,e.clientY-gTap.y)>16)return;let b=-1,bd=1e9;
@@ -1187,7 +1200,7 @@ const tv=new THREE.Vector3(),tv2=new THREE.Vector3();
 function drawMap(){if(CARTE&&player){if(mapC.width!==400)mapC.width=mapC.height=400;const n=performance.now();if(n-mapN<45)return;mapN=n;const u=r=>Math.max(0,Math.min(1,r.dist/FIN_S));CARTE.mini(mx,mapC.clientWidth,u(player),player.d.css,racers.filter(r=>r!==player).map(r=>[u(r),r.d.css]),n);return}
   if(mapC.width!==280){mapC.width=mapC.height=280}if(mapDirty)buildMap();mx.clearRect(0,0,280,280);mx.drawImage(mapBg,0,0);for(const r of[...racers].sort((a,b)=>a.isP-b.isP)){frame(Math.max(0,r.dist));const[a,b]=mapT(F.P);mx.beginPath();mx.arc(a,b,r.isP?15:11,0,7);mx.fillStyle=r.d.css;mx.fill();mx.lineWidth=r.isP?6:3;mx.strokeStyle=r.isP?'#fff':'#2b2350';mx.stroke()}}
 /* pendant la pause, la carte du voyage entier */
-let CARTE=null;const carteP=()=>{const c=$('pmap');c.style.display=CARTE&&player?'block':'none';$('pause').classList.toggle('geo',!!(CARTE&&player));if(CARTE&&player)CARTE.grande(c,Math.min(innerWidth*.86,900),innerHeight*.56,Math.max(0,Math.min(1,player.dist/FIN_S)),player.d.css)};
+let CARTE=null;const carteP=()=>{const c=$('pmap');c.style.display=CARTE&&player?'block':'none';$('pause').classList.toggle('geo',!!(CARTE&&player));$('pleg').style.display=CARTE&&player&&CARTE.rouge?'block':'none';if(CARTE&&player)CARTE.grande(c,Math.min(innerWidth*.86,900),innerHeight*.56,Math.max(0,Math.min(1,player.dist/FIN_S)),player.d.css)};
 new MutationObserver(()=>{if(!$('pause').classList.contains('hide'))carteP()}).observe($('pause'),{attributes:true,attributeFilter:['class']});addEventListener('resize',()=>{if(!$('pause').classList.contains('hide'))carteP()});
 for(const e of['pointerdown','touchstart','mousedown'])mapC.addEventListener(e,v=>v.stopPropagation(),{passive:true});mapC.addEventListener('click',()=>{if(CARTE)$('bPause').click()});
 let lastRank=0;
@@ -1200,12 +1213,12 @@ function updHud(){if(CHASE()){$('pos').innerHTML='🐉';$('lap').textContent=lap
 
 /* ---------- Course ---------- */
 let state='menu',raceT=0,cdT=0,cdStep=0,combo=0,shake=0,timeScale=1,boostVis=0,hintT=0,endT=0,ringsGot=0,ringsSeen=0,lastTouchHint=0,simT=0;
-function startRace(){ac();clearGate();$('gq').classList.add('hide');GOOD=0;partUI();GEO.reset();dynReset();$('geo').classList.remove('on');SW.f=null;$('aniB').style.display='none';$('bSwat').classList.add('hide');lastQuizT=0;CH.c=null;const st0=state;state="count";makeRacers();state=st0;Q=null;fireballs.length=0;BOXES.forEach(b=>b.got=-9);updItem();makePortal();stats=[];raceT=0;combo=0;ringsGot=0;ringsSeen=0;lastRank=0;qStreak=0;newConcepts=[];
+function startRace(){QDUE=false;ac();clearGate();$('gq').classList.add('hide');GOOD=0;partUI();GEO.reset();dynReset();$('geo').classList.remove('on');SW.f=null;$('aniB').style.display='none';$('bSwat').classList.add('hide');lastQuizT=0;CH.c=null;const st0=state;state="count";makeRacers();state=st0;Q=null;fireballs.length=0;BOXES.forEach(b=>b.got=-9);updItem();makePortal();stats=[];raceT=0;combo=0;ringsGot=0;ringsSeen=0;lastRank=0;qStreak=0;newConcepts=[];
   rings.forEach(r=>{r.got=-9;r.hitT=-9});
   ['menu','end','pause','parents'].forEach(i=>$(i).classList.add('hide'));$('bParents').classList.add('hide');$('quiz').classList.add('hide');$('hud').classList.remove('hide');$('bCal').classList.toggle('hide',SET.ctrl!=='tilt');
   pips();$('combo').textContent='';state='count';cdT=0;cdStep=0;stick.used=false;
   const h=$('hint');h.classList.remove('hide');h.innerHTML=SET.ctrl==='tilt'?'Tiens l\'iPad comme un volant 🚗<br>Penche pour tourner… ou glisse ton doigt 👆':'<span class="hand">👆</span> Glisse ton doigt pour diriger '+(MT?MONTURES[MT.base].nom:'ton dragon');
-  speak(SET.ctrl==='tilt'?'Tiens l\'iPad comme un volant. Penche-le pour diriger '+(MT?MONTURES[MT.base].nom:'ton dragon')+', ou glisse ton doigt.':'Glisse ton doigt pour diriger '+(MT?MONTURES[MT.base].nom:'ton dragon')+'. Passe dans les anneaux !',null,1.05);
+  speak(SET.ctrl==='tilt'?'Tiens l\'iPad comme un volant. Penche-le pour diriger '+(MT?MONTURES[MT.base].nom:'ton dragon')+', ou glisse ton doigt.':'Glisse ton doigt pour diriger '+(MT?MONTURES[MT.base].nom:'ton dragon')+'. Passe dans les anneaux !',null,1.05,'recit');
   updHud()}
 /* ---------- Voyage géographique : pays (drapeau + voix) et lieux traversés ---------- */
 const GEO={c:[],p:[],cur:-1,queue:[],shownT:0,
@@ -1216,10 +1229,10 @@ const GEO={c:[],p:[],cur:-1,queue:[],shownT:0,
     if(state==='race'||state==='count'){let ci=-1;for(let i=0;i<this.c.length;i++)if(this.c[i].s<=Math.max(30,d+40))ci=i;if(ci!==this.cur&&ci>=0){this.cur=ci;this.queue.push({k:'c',o:this.c[ci]})}
       for(const q of this.p)if(!q.done&&d>=q.s-60){q.done=true;this.queue.push({k:'p',o:q})}}
     this.shownT-=dt;const el=$('geo');if(this.shownT<=0)el.classList.remove('on');
-    if(state==='race'&&this.queue.length&&this.shownT<=-.4){const it=this.queue.shift();if(it.k==='c'){el.innerHTML=`<b class="fl">${it.o.flag}</b><span><small>${it.o.say.replace(/ !$/,'')}</small>${it.o.name}</span>`;speak(it.o.say);SFX.unlock()}
-      else if(it.k==='t'){el.innerHTML=`<b class="fl">${it.o.e}</b><span><small>${it.o.fact}</small>${it.o.name} <em>🎒 ${it.o.n}/${it.o.m}</em></span>`;speak(`${it.o.name} ! ${it.o.fact}${it.o.full?' Tu as trouvé tous les trésors de ce voyage ! Trois étoiles pour toi !':''}`)}
-      else if(it.k==='e'){el.innerHTML=`<b class="fl">${it.o.e}</b><span><small>${it.o.fact}</small>${it.o.name}</span>`;speak(it.o.fact)}
-      else{el.innerHTML=`<b class="fl">📍</b><span><small>${it.o.fact}</small>${it.o.name}</span>`;speak(`${it.o.name} ! ${it.o.fact}`)}
+    if(state==='race'&&this.queue.length&&this.shownT<=-.4&&VOIX.libre()&&!QDUE){const it=this.queue.shift();if(it.k==='c'){el.innerHTML=`<b class="fl">${it.o.flag}</b><span><small>${it.o.say.replace(/ !$/,'')}</small>${it.o.name}</span>`;speak(it.o.say,null,1.02,'recit');SFX.unlock()}
+      else if(it.k==='t'){el.innerHTML=`<b class="fl">${it.o.e}</b><span><small>${it.o.fact}</small>${it.o.name} <em>🎒 ${it.o.n}/${it.o.m}</em></span>`;speak(`${it.o.name} ! ${it.o.fact}${it.o.full?' Tu as trouvé tous les trésors de ce voyage ! Trois étoiles pour toi !':''}`,null,1.02,'recit')}
+      else if(it.k==='e'){el.innerHTML=`<b class="fl">${it.o.e}</b><span><small>${it.o.fact}</small>${it.o.name}</span>`;speak(it.o.fact,null,1.02,'recit')}
+      else{el.innerHTML=`<b class="fl">📍</b><span><small>${it.o.fact}</small>${it.o.name}</span>`;speak(`${it.o.name} ! ${it.o.fact}`,null,1.02,'recit')}
       el.classList.add('on');this.shownT=it.k==='c'?3.6:4.6}}};
 /* état vivant transmis aux circuits (foules, tramways, feux d'artifice…) */
 let GOOD=0;const LIVE={get good(){return GOOD},get player(){return player},get racers(){return racers},get leader(){let b=null;for(const r of racers)if(!r.isChaser&&(!b||r.dist>b.dist))b=r;return b},get state(){return state},get racing(){return state==='race'||state==='count'||state==='done'},emit:(...a)=>emit(...a),sfx:k=>{try{SFX[k]()}catch(e){}},toast:t=>toastT<=.3&&toast(t),mood,flash(){const f=$('flash');f.style.transition='none';f.style.opacity=.55;void f.offsetWidth;f.style.transition='opacity .5s';f.style.opacity=0}};
@@ -1274,8 +1287,8 @@ function onRing(r,ring){
     if(d<(r.magnetT>0?11:ANI(r).ring||4.6)){ring.got=r.lap;ring.hitT=raceT;ringsGot++;combo++;r.kick=Math.min(r.kick+3.6,11);r.cnt++;SFX.ring(combo);
       for(let i=0;i<30;i++){const a=i/30*6.28;tv.set(Math.cos(a)*10,Math.sin(a)*10,0).applyQuaternion(ring.q);emit(ring.pos.clone().addScaledVector(tv,.42),tv,.7,1.6+R()*1.2,i%3?0xffd23d:0xfff8e0,2.6)}
       pips();$('combo').textContent=combo>=3?`Série ${combo} ✨`:'';
-      if(r.cnt>=PER_Q&&state==='race'&&!quizNear()){r.cnt=0;setTimeout(()=>{if(state==='race')startQuiz();pips()},150)}}
-    else{combo=0;$('combo').textContent='';r.cnt++;pips();if(r.cnt>=PER_Q&&state==='race'&&!quizNear()){r.cnt=0;setTimeout(()=>{if(state==='race')startQuiz();pips()},150)}}}
+      if(r.cnt>=PER_Q&&state==='race'&&!quizNear()){r.cnt=0;QDUE=raceT+.15}}
+    else{combo=0;$('combo').textContent='';r.cnt++;pips();if(r.cnt>=PER_Q&&state==='race'&&!quizNear()){r.cnt=0;QDUE=raceT+.15}}}
   else{if(r.fate){r.kick=Math.min(r.kick+3.4,11);r.cnt++;if(r.cnt>=PER_Q){r.cnt=0;r.quizT=1.2+R()*5*(1.15-r.skill)}}}}
 function moveRacer(r,dt){if(r.isChaser){chaseMove(r,dt);return}if(r.isP&&dt>0)morphTick(r,dt);
   const ring=rings[r.ri],ahead=r.lapBase+ring.s-r.dist;let tvx,tvy;
@@ -1312,7 +1325,7 @@ function moveRacer(r,dt){if(r.isChaser){chaseMove(r,dt);return}if(r.isP&&dt>0)mo
   const lp=Math.floor(Math.max(0,r.dist)/L);
   if(TRANSFO()&&!r.isChaser&&!r.finishT){const span=FIN_S?FIN_S/4:L/2,half=Math.floor(Math.max(0,r.dist)/span);if(r.halfK==null)r.halfK=half;if(half>r.halfK){r.halfK=half;if(Math.max(0,r.dist)<(FIN_S?FIN_S-5:LAPS*L-5))transform(r)}}
   if(FIN_S&&!r.finishT&&!r.isChaser&&r.dist>=FIN_S){r.finishT=raceT;r.lap=lp;if(r.isP)finish()}
-  if(FIN_S){if(lp>r.lap)r.lap=lp}else if(lp>r.lap){r.lap=lp;if(r.lap>=LAPS&&!r.finishT){r.finishT=raceT;if(r.isP)finish()}else if(r.isP&&r.lap<LAPS){SFX.lap();if(r.lap===LAPS-1){big('Dernier tour !');speak('Dernier tour !')}else{big(`Tour ${r.lap+1}`);speak(`Tour ${r.lap+1}`)}}}
+  if(FIN_S){if(lp>r.lap)r.lap=lp}else if(lp>r.lap){r.lap=lp;if(r.lap>=LAPS&&!r.finishT){r.finishT=raceT;if(r.isP)finish()}else if(r.isP&&r.lap<LAPS){SFX.lap();if(r.lap===LAPS-1){big('Dernier tour !');speak('Dernier tour !',null,1.02,'recit')}else{big(`Tour ${r.lap+1}`);speak(`Tour ${r.lap+1}`,null,1.02,'recit')}}}
 }
 function poseRacer(r,dt){const m=r.mesh;worldAt(r.dist,r.x,r.y,m.position);{const h=EVT.hop(r.dist);if(h)m.position.addScaledVector(F.U,h)}
   const sp=Math.max(8,r.speed);const yaw=clamp(r.vx/sp,-.5,.5),pit=clamp(r.vy/sp,-.5,.5);
@@ -1337,11 +1350,11 @@ function poseRacer(r,dt){const m=r.mesh;worldAt(r.dist,r.x,r.y,m.position);{cons
     if(r.coughUntil>performance.now()&&R()<.5){tv.set(0,.55,3.3*.8);m.localToWorld(tv);tv2.copy(F.T).multiplyScalar(r.speed+4).addScaledVector(F.U,2+R()*2).addScaledVector(F.R,(R()-.5)*3);emit(tv,tv2,.7+R()*.4,1.4+R()*1.8,[0x8a8494,0x6f6a7a,0xb3aebd][Math.floor(R()*3)],2.5)}
     if(r.fireT>0){tv.set(0,.55,3.3*.8);m.localToWorld(tv);for(let k=0;k<3;k++){tv2.copy(F.T).multiplyScalar(r.speed+14+R()*8).addScaledVector(F.R,(R()-.5)*4).addScaledVector(F.U,(R()-.5)*4);emit(tv,tv2,.35+R()*.25,1.6+R()*1.6,[0xffe27a,0xff9a2e,0xff5a1f][Math.floor(R()*3)],3.5)}}
     if(boosting&&state!=='menu'){tv.set(0,.1,-6.1*.8);m.localToWorld(tv);for(let k=0;k<2;k++){tv2.set((R()-.5)*2,(R()-.5)*2,(R()-.5)*2).addScaledVector(F.T,r.speed*.55);emit(tv,tv2,.4+R()*.25,1+R()*.8,[0xffd23d,0xff8a1f,0xffffff][Math.floor(R()*3)],2)}}}}
-function finish(){if(CHASE()){state='done';endT=0;SFX.fan();player.place=1;big('Tu t’es échappé !',true);speak(CH.catches?`Tu t'es échappé ! Bravo ${SET.name} !`:`Incroyable ! L'Ombre ne t'a jamais attrapé ! Bravo ${SET.name} !`);for(let i=0;i<120;i++){tv.set((R()-.5)*30,R()*20+5,(R()-.5)*30);emit(player.mesh.position,tv,2+R(),1.4+R()*1.4,[0xff6f9f,0xffc93c,0x5ee0ff,0x7ccf4a,0x9b5de5][i%5],.8)}return}
-  if(CONVOY()){state='done';endT=0;SFX.fan();player.place=1;big('Bien arrivés !',true);speak(`Bravo ${SET.name} ! ${CV.n?CV.n+' compagnons sont arrivés avec toi !':'Tu es bien arrivé !'}${FIN_S&&GEO.finishSay?' '+GEO.finishSay.replace(/^Bravo ! /,''):''}`);for(let i=0;i<120;i++){tv.set((R()-.5)*30,R()*20+5,(R()-.5)*30);emit(player.mesh.position,tv,2+R(),1.4+R()*1.4,[0xff6f9f,0xffc93c,0x5ee0ff,0x7ccf4a,0x9b5de5][i%5],.8)}return}
-  if(FIN_S&&GEO.finishSay)setTimeout(()=>speak(GEO.finishSay),2600);
+function finish(){if(CHASE()){state='done';endT=0;SFX.fan();player.place=1;big('Tu t’es échappé !',true);speak(CH.catches?`Tu t'es échappé ! Bravo ${SET.name} !`:`Incroyable ! L'Ombre ne t'a jamais attrapé ! Bravo ${SET.name} !`,null,1.02,'recit');for(let i=0;i<120;i++){tv.set((R()-.5)*30,R()*20+5,(R()-.5)*30);emit(player.mesh.position,tv,2+R(),1.4+R()*1.4,[0xff6f9f,0xffc93c,0x5ee0ff,0x7ccf4a,0x9b5de5][i%5],.8)}return}
+  if(CONVOY()){state='done';endT=0;SFX.fan();player.place=1;big('Bien arrivés !',true);speak(`Bravo ${SET.name} ! ${CV.n?CV.n+' compagnons sont arrivés avec toi !':'Tu es bien arrivé !'}${FIN_S&&GEO.finishSay?' '+GEO.finishSay.replace(/^Bravo ! /,''):''}`,null,1.02,'recit');for(let i=0;i<120;i++){tv.set((R()-.5)*30,R()*20+5,(R()-.5)*30);emit(player.mesh.position,tv,2+R(),1.4+R()*1.4,[0xff6f9f,0xffc93c,0x5ee0ff,0x7ccf4a,0x9b5de5][i%5],.8)}return}
+  if(FIN_S&&GEO.finishSay)setTimeout(()=>speak(GEO.finishSay,null,1.02,'recit'),2600);
   state='done';endT=0;SFX.fan();const place=1+racers.filter(r=>!r.isP&&r.finishT&&r.finishT<player.finishT).length;
-  big(place===1?'Victoire !':`${place}${ORD(place)} !`,place===1);speak(place===1?`Victoire ! Bravo ${SET.name}, tu as gagné la course !`:`Tu finis ${place===2?'deuxième':place===3?'troisième':'quatrième'} ! Bravo !`);
+  big(place===1?'Victoire !':`${place}${ORD(place)} !`,place===1);speak(place===1?`Victoire ! Bravo ${SET.name}, tu as gagné la course !`:`Tu finis ${place===2?'deuxième':place===3?'troisième':'quatrième'} ! Bravo !`,null,1.02,'recit');
   for(let i=0;i<120;i++){tv.set((R()-.5)*30,R()*20+5,(R()-.5)*30);emit(player.mesh.position,tv,2+R(),1.4+R()*1.4,[0xff6f9f,0xffc93c,0x5ee0ff,0x7ccf4a,0x9b5de5][i%5],.8)}
   player.place=place}
 function showEnd(){state='end';$('bItem').classList.add('hide');$('shieldB').classList.add('hide');$('hud').classList.add('hide');$('quiz').classList.add('hide');$('hint').classList.add('hide');
@@ -1358,20 +1371,20 @@ function showEnd(){state='end';$('bItem').classList.add('hide');$('shieldB').cla
   const allOk=stats.length>0&&ok===stats.length,earn=(conv?(CV.n>=CV.cap?3:CV.n>=CV.cap/2?2:1):chase?(CH.catches===0?3:CH.catches<=2?2:1):[3,2,1,1][place-1])+(allOk?1:0),before=STARS;STARS+=earn;store.set('stars',STARS);const dg=player.d,lv0=nivOf(dg);GROW[dg.name]=(GROW[dg.name]||0)+earn;store.set('grow',GROW);const lv1=nivOf(dg);
   const unl=[...DRAG,...CIRCUITS.map(c=>({...c,name:(c.fam==='li'?'la ligne ':c.voyage?'le voyage ':'le circuit ')+c.name}))].filter(d=>d.star>before&&d.star<=STARS);
   $('eStars').innerHTML=`+${earn} ⭐ ${allOk?'(dont 1 pour le sans-faute !)':''} · Total : ${STARS} ⭐`+unl.map(d=>`<span class="unl">🔓 Débloqué : ${d.name} !</span>`).join('');
-  if(unl.length){setTimeout(()=>{SFX.unlock();speak(`Incroyable ! Tu as débloqué ${unl.map(d=>d.name).join(' et ')} !`)},2600)}
+  if(unl.length){setTimeout(()=>{SFX.unlock();speak(`Incroyable ! Tu as débloqué ${unl.map(d=>d.name).join(' et ')} !`,null,1.02,'recit')},2600)}
   else{const nx=[...DRAG,...CIRCUITS.map(c=>({...c,name:c.name}))].filter(d=>d.star>STARS).sort((a,b)=>a.star-b.star)[0];if(nx)$('eStars').innerHTML+=`<span style="display:block;font-size:16px;color:#7a6aa0">Encore ${nx.star-STARS} ⭐ pour ${nx.name}</span>`}
   const need=eggNeed(EGG.n);$('eStars').innerHTML+=`<span style="display:block;font-size:17px;color:#b45309">🥚 Œuf : ${Math.min(EGG.h[0],need)} / ${need} 🔥${eggReady()?' — il éclot !':''}</span>`;
   {const g=GROW[dg.name];if(lv1<3)$('eStars').innerHTML+=`<span style="display:block;font-size:16px;color:#2f8a4a">🐲 Encore ${PALIERS[lv1+1]-g} ⭐ avec ${dg.name} pour le faire grandir</span>`}
   $('end').classList.remove('hide');if(lv1>lv0)setTimeout(()=>grandit(dg,lv1),1800);else if(eggReady())setTimeout(hatchEgg,1800)}
 /* le dragon grandit : avant, après, puis la suite */
-function grandit(d,lv){const av=PORT[d.name];const eg=$('hEgg');eg.classList.add('hide');$('hImg').src=av||'';$('hImg').classList.remove('hide');$('hOk').classList.add('hide');$('hTitle').textContent=`${d.name} se transforme…`;$('hTxt').textContent='';$('hatch').classList.remove('hide');speak(`Oh ! ${d.name} se transforme !`);SFX.q();$('hImg').classList.add('grow');
-  setTimeout(()=>{delete PORT[d.name];makePortraits();$('hImg').classList.remove('grow');$('hImg').src=PORT[d.name];$('hTitle').textContent=`${TAILLES[lv]} !`;const q=['','Ses cornes ont poussé, et ses ailes sont plus grandes.','Il porte un collier d’or et une grande crête.','Il a une couronne et une armure d’or !'][lv];$('hTxt').textContent=`${d.name} a grandi. ${q}`;SFX.roar();SFX.unlock();speak(`${d.name} a grandi ! ${q}`);$('hOk').classList.remove('hide');if(eggReady())$('hOk').dataset.more='1'},2200)}
+function grandit(d,lv){const av=PORT[d.name];const eg=$('hEgg');eg.classList.add('hide');$('hImg').src=av||'';$('hImg').classList.remove('hide');$('hOk').classList.add('hide');$('hTitle').textContent=`${d.name} se transforme…`;$('hTxt').textContent='';$('hatch').classList.remove('hide');speak(`Oh ! ${d.name} se transforme !`,null,1.02,'recit');SFX.q();$('hImg').classList.add('grow');
+  setTimeout(()=>{delete PORT[d.name];makePortraits();$('hImg').classList.remove('grow');$('hImg').src=PORT[d.name];$('hTitle').textContent=`${TAILLES[lv]} !`;const q=['','Ses cornes ont poussé, et ses ailes sont plus grandes.','Il porte un collier d’or et une grande crête.','Il a une couronne et une armure d’or !'][lv];$('hTxt').textContent=`${d.name} a grandi. ${q}`;SFX.roar();SFX.unlock();speak(`${d.name} a grandi ! ${q}`,null,1.02,'recit');$('hOk').classList.remove('hide');if(eggReady())$('hOk').dataset.more='1'},2200)}
 function hatchEgg(){if(!eggReady())return;const need=eggNeed(EGG.n),i=EGG.n,d=EGGD[i];const eg=$('hEgg');eg.className='egg';eg.style.cssText=eggCss(i);eg.classList.remove('hide');$('hImg').classList.add('hide');$('hOk').classList.add('hide');
-  $('hTitle').textContent='Ton œuf bouge…';$('hTxt').textContent='';$('hatch').classList.remove('hide');speak('Oh ! Ton œuf bouge !');SFX.q();
+  $('hTitle').textContent='Ton œuf bouge…';$('hTxt').textContent='';$('hatch').classList.remove('hide');speak('Oh ! Ton œuf bouge !',null,1.02,'recit');SFX.q();
   setTimeout(()=>{eg.classList.add('crack');SFX.unlock();setTimeout(()=>{eg.classList.add('hide');
     const carry=EGG.h[0]-need;EGG.n++;EGG.h=[EGG.h[1]+carry,Math.round(eggNeed(EGG.n+1)*.3)];store.set('egg',EGG);
-    if(d){$('hImg').src=PORT[d.name]||'';$('hImg').classList.remove('hide');$('hTitle').textContent=`Voici ${d.name} !`;$('hTxt').textContent=d.desc+' — il peut maintenant faire la course avec toi.';SFX.roar();speak(`Ton œuf a éclos ! Voici ${d.name} ! ${d.desc}.`)}
-    else{STARS+=2;store.set('stars',STARS);$('hTitle').textContent='Un œuf d’or !';$('hTxt').textContent='+2 ⭐ pour toi !';speak('Un œuf d’or ! Deux étoiles pour toi !')}
+    if(d){$('hImg').src=PORT[d.name]||'';$('hImg').classList.remove('hide');$('hTitle').textContent=`Voici ${d.name} !`;$('hTxt').textContent=d.desc+' — il peut maintenant faire la course avec toi.';SFX.roar();speak(`Ton œuf a éclos ! Voici ${d.name} ! ${d.desc}.`,null,1.02,'recit')}
+    else{STARS+=2;store.set('stars',STARS);$('hTitle').textContent='Un œuf d’or !';$('hTxt').textContent='+2 ⭐ pour toi !';speak('Un œuf d’or ! Deux étoiles pour toi !',null,1.02,'recit')}
     $('hOk').classList.remove('hide');if(eggReady())$('hOk').dataset.more='1'},480)},2100)}
 $('hOk').onclick=()=>{SFX.tap();$('hatch').classList.add('hide');if($('hOk').dataset.more){delete $('hOk').dataset.more;setTimeout(hatchEgg,400)}};
 
@@ -1425,7 +1438,7 @@ const EVT={def:null,s:0,at:0,asked:false,warned:false,open:false,over:false,k:1,
     frame(this.s);g.position.copy(F.P);const T=F.T.clone();T.y=0;T.normalize();g.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3().crossVectors(UPW,T),UPW,T));g.visible=false;scene.add(g)},
   tick(dt){if(!this.def||!this.g)return;const p=player,on=state!=='menu'&&p,gap=on?this.at-p.dist:1e9;this.k=lerp(this.k,this.open?0:1,Math.min(1,dt*(this.open?2.2:9)));if(this.open)this.k=Math.max(0,this.k-dt*.1);
     if(state==='race'&&!p.finishT){if(!this.warned&&gap<330&&gap>0){this.warned=true;GEO.queue.unshift({k:'e',o:{e:this.ic[this.def[1]],name:this.def[2],fact:this.def[3]}});GEO.shownT=Math.min(GEO.shownT,-.41);shake=.5;SFX.boom()}
-      if(!this.asked&&gap<110&&gap>0){this.asked=true;p.cnt=0;lastQuizT=raceT;startQuiz();if(Q)Q.ev=true;$('qlab').textContent=`${this.ic[this.def[1]]} ${this.def[2]}`;if(Q&&Q.gate)$('gq').children[1].textContent='Passe dans la bonne porte pour ouvrir le passage !';pips()}}
+      if(!this.asked&&gap<110&&gap>0&&(!VOIX.recit()||gap<86)){this.asked=true;p.cnt=0;lastQuizT=raceT;startQuiz();if(Q)Q.ev=true;$('qlab').textContent=`${this.ic[this.def[1]]} ${this.def[2]}`;if(Q&&Q.gate)$('gq').children[1].textContent='Passe dans la bonne porte pour ouvrir le passage !';pips()}}
     this.t+=dt;const v=on&&gap<620&&gap>-60&&this.k>.015;this.g.visible=!!v;if(!v)return;const o=1-this.k,kd=this.def[1];
     if(this.body){this.body.position.y=-46*o+Math.sin(this.t*1.3)*1.2}
     this.P.forEach((q,i)=>{const s=Math.sign(q.x)||1,sw=kd==='sand'?Math.sin(this.t*q.w*1.6+q.a)*7:0;dummy.position.set(q.x+s*o*46+sw,q.y+(kd==='rocks'||kd==='snow'?-o*30:kd==='wave'?-46*o:o*8)+Math.sin(this.t*q.w+q.a)*(kd==='rocks'||kd==='snow'?0:1.1),q.z);dummy.rotation.set(q.a,q.a*2+(kd==='sand'?this.t:0),0);dummy.scale.setScalar(q.r*(1-o*.55));dummy.updateMatrix();this.mesh.setMatrixAt(i,dummy.matrix)});this.mesh.instanceMatrix.needsUpdate=true},
@@ -1437,7 +1450,7 @@ const CV={n:0,list:[],m:{},root:null,get cap(){return CIRCUIT&&CIRCUIT.id==='han
   geo(k0){if(this.m[k0])return this.m[k0];const sol=k0.endsWith('_sol'),k=k0.replace('_sol','');let g;if(ANIMALS[k]){const o=animalMesh(k);o.updateMatrixWorld(true);const a=[];o.traverse(q=>{if(!q.isMesh)return;const h=(q.geometry.index?q.geometry.toNonIndexed():q.geometry.clone()).applyMatrix4(q.matrixWorld);if(h.attributes.color)h.deleteAttribute('color');a.push(part(h,q.material.color))});g=merge(a)}
     else{const P=props({K:CTX,T:THREE});const b=merge(P[k]()),y={elephant:3.6,camel:3.6,horse:2.4,dog:1.4,penguin:1.2}[k],s={horse:.8,dog:1.3,penguin:1.5}[k]||.62;if(!sol)b.translate(0,-y,0);{const z=sol?s*1.35:s;b.scale(z,z,z)}const a=[b];if(!sol)for(const e of[-1,1])for(const[x,z,l]of[[2.1,.2,2.6],[3.3,-.3,2]]){a.push(part(new THREE.SphereGeometry(1,8,6),0xffffff,[e*x,1.4+x*.22,z],[0,e*-.35,e*.35],[1.3,.16,l*.5]))}g=merge(a)}
     const im=new THREE.InstancedMesh(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.7,side:THREE.DoubleSide}),40);im.frustumCulled=false;im.count=0;scene.add(im);return this.m[k0]=im},
-  add(k){const ks=this.kinds();let a=0;while(a<k&&this.n<this.cap){const i=this.n++;const kind=ks[i%ks.length]+(SOL&&!SOL.des&&!MONTURES[MT.base].mer?'_sol':'');this.geo(kind);this.list.push({kind,i,t:-a*.35,ph:R()*6,side:i%2?1:-1,row:Math.floor(i/2)});a++}if(a){setTimeout(()=>{toast(`${{elephant:'🐘',camel:'🐫',horse:'🐎',dolphin:'🐬',turtle:'🐢',manta:'🌊',butterfly:'🦋',dog:'🐕',penguin:'🐧',eagle:'🦅'}[ks[0]]} +${a} compagnon${a>1?'s':''} !`);SFX.unlock();if(this.n===this.cap)speak('Ta caravane est au complet ! Bravo !')},900)}},
+  add(k){const ks=this.kinds();let a=0;while(a<k&&this.n<this.cap){const i=this.n++;const kind=ks[i%ks.length]+(SOL&&!SOL.des&&!MONTURES[MT.base].mer?'_sol':'');this.geo(kind);this.list.push({kind,i,t:-a*.35,ph:R()*6,side:i%2?1:-1,row:Math.floor(i/2)});a++}if(a){setTimeout(()=>{toast(`${{elephant:'🐘',camel:'🐫',horse:'🐎',dolphin:'🐬',turtle:'🐢',manta:'🌊',butterfly:'🦋',dog:'🐕',penguin:'🐧',eagle:'🦅'}[ks[0]]} +${a} compagnon${a>1?'s':''} !`);SFX.unlock();if(this.n===this.cap)speak('Ta caravane est au complet ! Bravo !',null,1.02,'recit')},900)}},
   tick(dt){for(const k in this.m)this.m[k].count=0;if(!CONVOY()||!player)return;const p=player,quiz=state==='quiz'&&!(Q&&Q.gate);for(const o of this.list){o.t+=dt;if(o.t<0)continue;const c=o.row%3,z=2+Math.floor(o.row/3)*8+c*2.5,d=p.dist+z;worldAt(d,o.side*(11.5+c*5)+p.x*.35+Math.sin(simT*.9+o.ph)*.8,(o.kind.endsWith('_sol')?-MT.h+(quiz?0:Math.abs(Math.sin(simT*6+o.ph))*.35):(SOL?1.5:-1.5)+c*2.2+Math.sin(simT*2.1+o.ph)*.9)+EVT.hop(d),dummy.position);dummy.up.copy(F.U);tv.copy(dummy.position).add(F.T);dummy.lookAt(tv);{const k=SOL?.3:1;dummy.rotateZ(Math.sin(simT*2.4+o.ph)*.16*k);dummy.rotateX(Math.sin(simT*3+o.ph)*.08*k)}dummy.scale.setScalar(Math.min(1,o.t*1.6));dummy.updateMatrix();dummy.up.set(0,1,0);const im=this.m[o.kind];im.setMatrixAt(im.count++,dummy.matrix);if(o.t<.1&&!o.pop){o.pop=1;for(let i=0;i<14;i++){tv.set((R()-.5)*10,(R()-.5)*10,(R()-.5)*10);emit(dummy.position,tv,.8,2,[0xffffff,0xffe27a,0xff9be8][i%3],2)}}}
     for(const k in this.m)this.m[k].instanceMatrix.needsUpdate=true}};
 function dynLoad(){EVT.def=EVD;EVT.s=EVD?EVD[0]*(FIN_S||L):0;EVT.build();placeDyn()}
@@ -1478,7 +1491,8 @@ function loop(now){requestAnimationFrame(loop);let rdt=Math.min(.05,(now-last)/1
   if(state==='menu'){for(const r of racers){r.fireT-=rdt;if(r.dist<160)r.dist=160;r.dist+=12*rdt;r.speed=12;r.x=lerp(r.x,Math.sin(now*.0004+r.ph)*6,.02);r.y=(auSol(r.dist)?7:0)+Math.sin(now*.0005+r.ph)*3;poseRacer(r,rdt)}}
   else{
     if(state==='count'){cdT+=rdt;if(cdT>=1.2+cdStep&&cdStep<4){const t=['3','2','1','Partez !'][cdStep];big(t,cdStep===3);cdStep===3?SFX.go():SFX.beep();if(cdStep===3){calibrate();state='race';if(MT&&player.mount){const f=MCF(player).son;setTimeout(()=>SFX[f]&&SFX[f](),500)}hintT=5;speak(CONVOY()?'Bonne route ! Chaque bonne réponse amène des compagnons !':CHASE()?'Fuis ! L\'Ombre arrive !':TRANSFO()?'Passe la porte magique pour te transformer !':`Allez ${SET.name} !`);const h=$('hint');h.innerHTML=CONVOY()?'🐘 Chaque bonne réponse amène des compagnons de voyage !':TRANSFO()?'🦋 Passe la ligne ou la porte magique : tu deviens un nouvel animal !':CHASE()?'🐉 Fuis l’Ombre ! Les bonnes réponses te donnent du turbo.':'✨ 6 anneaux d\'or = une question = 🔥 TURBO !';h.classList.remove('hide')}cdStep++}}
-    if(state==='race'&&player&&!player.finishT&&raceT-lastQuizT>QUIZ_MAX&&!quizNear()){lastQuizT=raceT;player.cnt=0;toast('❓ Question surprise !');startQuiz();pips()}
+    /* une question attend toujours la fin de la phrase en cours */
+    if(state==='race'&&player&&!player.finishT&&!quizNear()&&!VOIX.recit()){if(QDUE!==false&&raceT>=QDUE){startQuiz();pips()}else if(QDUE===false&&raceT-lastQuizT>QUIZ_MAX){lastQuizT=raceT;player.cnt=0;toast('❓ Question surprise !');startQuiz();pips()}}
     if(state!=='end'){raceT+=dt;for(const r of racers){moveRacer(r,dt);poseRacer(r,state==='quiz'?rdt*.35:dt)}}
     else for(const r of racers)poseRacer(r,rdt);
     gateTick(state==='pause'?0:rdt);
@@ -1531,7 +1545,7 @@ $('play').onclick=async()=>{SFX.tap();if(playBusy)return;playBusy=true;const sp=
 let pausedFrom='race';
 $('bPause').onclick=()=>{SFX.tap();if(state==='race'||state==='count'||state==='quiz'){pausedFrom=state;state='pause';$('pause').classList.remove('hide')}};
 $('resume').onclick=()=>{SFX.tap();$('pause').classList.add('hide');state=pausedFrom;last=performance.now()};
-const toMenu=()=>{SFX.tap();$('geo').classList.remove('on');$('toast').classList.remove('on');toastT=0;stopListen();Q=null;clearGate();$('gq').classList.add('hide');mood(null,0);['pause','end','quiz','hint','parents'].forEach(i=>$(i).classList.add('hide'));$('hud').classList.add('hide');$('menu').classList.remove('hide');$('bParents').classList.remove('hide');state='menu';viewIdx=SET.color;makeRacers();refreshMenu()};
+const toMenu=()=>{SFX.tap();VOIX.stop();QDUE=false;$('geo').classList.remove('on');$('toast').classList.remove('on');toastT=0;stopListen();Q=null;clearGate();$('gq').classList.add('hide');mood(null,0);['pause','end','quiz','hint','parents'].forEach(i=>$(i).classList.add('hide'));$('hud').classList.add('hide');$('menu').classList.remove('hide');$('bParents').classList.remove('hide');state='menu';viewIdx=SET.color;makeRacers();refreshMenu()};
 $('quit').onclick=toMenu;$('toMenu').onclick=toMenu;$('again').onclick=()=>{SFX.tap();startRace()};
 $('bCal').onclick=()=>{SFX.tap();calibrate();toast('Inclinaison recentrée 🎯')};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&(state==='race'||state==='quiz'||state==='count')){pausedFrom=state;state='pause';$('pause').classList.remove('hide')}});
@@ -1570,7 +1584,7 @@ function renderParents(){const ceil=CEIL[AGE],unl=unlocked().length;const st=stu
     if(b.dataset.reset){if(b.dataset.reset==='1'){b.dataset.reset='2';b.textContent='Sûr ? Toucher encore';return}PROG={};TO={};relearn=[];store.set('prog',PROG);store.set('to',TO);renderParents()}}}
 $('bParents').onclick=openGate;
 
-window.__race={get CARTE(){return CARTE},GEO,get MT(){return MT},get SOL(){return SOL},auSol,world,worldAt,SP,set good(v){GOOD=v;partUI(true)},DYN,EVT,CV,get TRES(){return TRES},openCarnet,goto(f){const s=f*(FIN_S||L);let i=rings.findIndex(q=>q.s>s);if(i<0)i=rings.length-1;for(const r of racers){r.dist=s+(r.isP?0:R()*50-60);r.ri=rings.findIndex(q=>q.s>r.dist);if(r.ri<0)r.ri=0}player.cnt=0;lastQuizT=raceT;camInit=false},info:()=>({calls:renderer.info.render.calls,tris:renderer.info.render.triangles}),get state(){return state},get Q(){return Q},get GT(){return GT},get FIN(){return FIN_S},get L(){return L},startQuiz,GEO,CH,animalize,transform,ANIMALS,SW,deflect,launchFire,setMorph,giveItem,useItem,fireballs,BOXES,get EGG(){return EGG},set EGG(v){EGG=v},hatchEgg,PORT,teleport(x,y,z){const s=nearestS(new THREE.Vector3(x,y,z));for(const r of racers){const lap=Math.floor(Math.max(0,r.dist)/L);r.dist=lap*L+s+(r.isP?0:120+R()*60);r.lapBase=lap*L;r.ri=rings.findIndex(q=>q.s>s);if(r.ri<0){r.ri=0;r.lapBase+=L}}camInit=false},loadCircuit,ensureCircuit,get CIRCUIT(){return CIRCUIT},CIRCUITS,DRAG,get STARS(){return STARS},set STARS(v){STARS=v},POS,tilt,tiltInput,get SENS(){return SENS},set SENS(v){SENS=v},setCtrl(c){SET.ctrl=c},postureTick,onOri,get player(){return player},get racers(){return racers},get Q(){return Q},answer,rings,get stats(){return stats},startRace,pickFact,record,unlocked,get PROG(){return PROG},CONCEPTS,setAge(a){AGE=a},renderParents,frNums};
+window.__race={VOIX,speak,get CARTE(){return CARTE},GEO,get MT(){return MT},get SOL(){return SOL},auSol,world,worldAt,SP,set good(v){GOOD=v;partUI(true)},DYN,EVT,CV,get TRES(){return TRES},openCarnet,goto(f){const s=f*(FIN_S||L);let i=rings.findIndex(q=>q.s>s);if(i<0)i=rings.length-1;for(const r of racers){r.dist=s+(r.isP?0:R()*50-60);r.ri=rings.findIndex(q=>q.s>r.dist);if(r.ri<0)r.ri=0}player.cnt=0;lastQuizT=raceT;camInit=false},info:()=>({calls:renderer.info.render.calls,tris:renderer.info.render.triangles}),get state(){return state},get Q(){return Q},get GT(){return GT},get FIN(){return FIN_S},get L(){return L},startQuiz,GEO,CH,animalize,transform,ANIMALS,SW,deflect,launchFire,setMorph,giveItem,useItem,fireballs,BOXES,get EGG(){return EGG},set EGG(v){EGG=v},hatchEgg,PORT,teleport(x,y,z){const s=nearestS(new THREE.Vector3(x,y,z));for(const r of racers){const lap=Math.floor(Math.max(0,r.dist)/L);r.dist=lap*L+s+(r.isP?0:120+R()*60);r.lapBase=lap*L;r.ri=rings.findIndex(q=>q.s>s);if(r.ri<0){r.ri=0;r.lapBase+=L}}camInit=false},loadCircuit,ensureCircuit,get CIRCUIT(){return CIRCUIT},CIRCUITS,DRAG,get STARS(){return STARS},set STARS(v){STARS=v},POS,tilt,tiltInput,get SENS(){return SENS},set SENS(v){SENS=v},setCtrl(c){SET.ctrl=c},postureTick,onOri,get player(){return player},get racers(){return racers},get Q(){return Q},answer,rings,get stats(){return stats},startRace,pickFact,record,unlocked,get PROG(){return PROG},CONCEPTS,setAge(a){AGE=a},renderParents,frNums};
 try{makePortraits()}catch(e){console.error(e)}makeRacers();refreshMenu();requestAnimationFrame(loop);
 }
 </script>

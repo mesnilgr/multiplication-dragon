@@ -59,7 +59,11 @@ Un seul monde est ouvert au départ (Îles). Les autres s'ouvrent un par un avec
 
 ## La carte des voyages
 
-Dans les 18 voyages qui suivent une vraie route, la petite carte montre les pays d'aujourd'hui, les mers et le trajet ; en touchant la carte (ou en pause), on voit le voyage entier. Le dessin est dans `circuits/carte.js`, les données dans `circuits/cartes/<id>.js`. Elles sont fabriquées par `outils/cartes.cjs` à partir de Natural Earth (domaine public), avec le tracé des frontières « vu de France » et les noms en français. Pour corriger un trajet, changer ses points (numéro du point du circuit, longitude, latitude) dans cet outil puis le relancer.
+Dans les 18 voyages qui suivent une vraie route, la petite carte montre les pays d'aujourd'hui, les mers et le trajet ; en touchant la carte (ou en pause), on voit le voyage entier. Le dessin est dans `circuits/carte.js`, les données dans `circuits/cartes/<id>.js`. Elles sont fabriquées par `outils/cartes.cjs` à partir de Natural Earth (domaine public), avec le tracé des frontières « vu de France » et les noms en français. Les frontières disputées sont en rouge, dont celle entre Israël et la Palestine ; la liste retenue est au début de l'outil. Pour corriger un trajet, changer ses points (numéro du point du circuit, longitude, latitude) dans cet outil puis le relancer.
+
+## La voix
+
+Une phrase commencée n'est jamais coupée. `speak(texte, fin, vitesse, sorte)` : `'recit'` (pays, lieux, trésors, arrivée) attend son tour, `'calc'` (question, correction) attend la fin d'un récit, et sans sorte c'est un petit mot, oublié s'il attend trop. Une question prête n'ouvre qu'une fois la voix libre (`QDUE`). Seuls le menu et le retour au menu arrêtent la voix.
 
 ## Ajouter un circuit
 
